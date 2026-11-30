@@ -1,0 +1,21 @@
+{
+  "recorded_at": "2026-11-30T18:24:25.512907+00:00",
+  "product_commit": "ceb3602d4221f8c4778e62a71e22a451a844ca33",
+  "browser": "Ego Lite",
+  "flows": [
+    {
+      "start": "http://127.0.0.1:4196/",
+      "click": "获取 API 密钥",
+      "result_url": "http://127.0.0.1:4196/ui/login/",
+      "observed": "Username and Password inputs plus Login button visible; no credentials entered",
+      "screenshot": "login-after.png"
+    },
+    {
+      "start": "http://127.0.0.1:4196/guide",
+      "click": "查看 API 文档",
+      "result_url": "http://127.0.0.1:4196/docs",
+      "observed": "Swagger API title and 1153 operation blocks rendered",
+      "screenshot": "swagger-after.png"
+    }
+  ]
+}

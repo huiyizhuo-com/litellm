@@ -1,0 +1,206 @@
+{
+  "commit": "0c22163c781ac3b1da751e6190f6409e34338b70",
+  "captured_at": "2026-11-30T18:24:46.330392+00:00",
+  "base_url": "http://127.0.0.1:4197",
+  "baseline": true,
+  "responses": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "type": "text/html",
+      "title": "LiteLLM API - Swagger UI",
+      "swagger": true
+    },
+    {
+      "method": "GET",
+      "path": "/guide",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/pricing",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/enterprise",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/leaderboard",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/routing",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/about",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/support",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/data",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/trust",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/terms",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/privacy",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/docs",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/site-mark.svg",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/health/readiness",
+      "status": 200,
+      "type": "application/json",
+      "body": {
+        "status": "healthy",
+        "db": "Not connected"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/missing",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/unknown",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/embeddings",
+      "status": 405,
+      "type": "application/json",
+      "body": {
+        "detail": "Method Not Allowed"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/completions",
+      "status": 405,
+      "type": "application/json",
+      "body": {
+        "detail": "Method Not Allowed"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "status": 405,
+      "type": "application/json",
+      "body": {
+        "detail": "Method Not Allowed"
+      }
+    }
+  ]
+}

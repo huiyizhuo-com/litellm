@@ -1,0 +1,20 @@
+[
+  {
+    "slug": "button-clean",
+    "path": "litellm/ui/huiyizhuo-site/src/components/ui/button-clean.tsx",
+    "installed_sha256": "686046d5fbe47b1d2234980c05d4fc56d2ad69ee3a084de8583c82759a7d4acb",
+    "matches_registry_without_path_header_and_trailing_whitespace": true
+  },
+  {
+    "slug": "code-block-clean",
+    "path": "litellm/ui/huiyizhuo-site/src/components/ui/code-block-clean.tsx",
+    "installed_sha256": "928a4e93648c7fbee2074c07d67f39a0b574ecee189ead60d4da8b0463504979",
+    "matches_registry_without_path_header_and_trailing_whitespace": true
+  },
+  {
+    "slug": "model-orbit",
+    "path": "litellm/ui/huiyizhuo-site/src/components/model-orbit.tsx",
+    "installed_sha256": "50082f2b8f975ef49ae006bcc3df8769966450a46ebc3290324106244c9986e5",
+    "matches_registry_without_path_header_and_trailing_whitespace": true
+  }
+]

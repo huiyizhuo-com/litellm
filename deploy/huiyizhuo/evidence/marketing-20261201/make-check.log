@@ -1,0 +1,90 @@
+check: nothing staged; scoping to the working tree's diff against the merge base with origin/litellm_huiyizhuo:
+    deploy/huiyizhuo/README.md
+    deploy/huiyizhuo/evidence/marketing-20261201/README.md
+    deploy/huiyizhuo/evidence/marketing-20261201/affectui-source-audit.json
+    deploy/huiyizhuo/evidence/marketing-20261201/audit-routing.sh
+    deploy/huiyizhuo/evidence/marketing-20261201/checks-summary.json
+    deploy/huiyizhuo/evidence/marketing-20261201/guide-desktop.png
+    deploy/huiyizhuo/evidence/marketing-20261201/home-desktop.png
+    deploy/huiyizhuo/evidence/marketing-20261201/home-mobile.png
+    deploy/huiyizhuo/evidence/marketing-20261201/http-after.json
+    deploy/huiyizhuo/evidence/marketing-20261201/menu-320.png
+    deploy/huiyizhuo/evidence/marketing-20261201/menu-390.png
+    deploy/huiyizhuo/evidence/marketing-20261201/mobile-layout.json
+    deploy/huiyizhuo/evidence/marketing-20261201/routing-config-audit.jsonl
+    litellm/deploy/docker/Dockerfile
+    litellm/proxy/proxy_server.py
+    litellm/proxy/public_site.py
+    litellm/runtime/backend/main.py
+    litellm/runtime/gateway/main.py
+    litellm/rust/target
+    litellm/ui/huiyizhuo-site/.gitignore
+    litellm/ui/huiyizhuo-site/README.md
+    litellm/ui/huiyizhuo-site/components.json
+    litellm/ui/huiyizhuo-site/index.html
+    litellm/ui/huiyizhuo-site/package-lock.json
+    litellm/ui/huiyizhuo-site/package.json
+    litellm/ui/huiyizhuo-site/public/site-mark.svg
+    litellm/ui/huiyizhuo-site/scripts/prerender.mjs
+    litellm/ui/huiyizhuo-site/src/App.test.tsx
+    litellm/ui/huiyizhuo-site/src/App.tsx
+    litellm/ui/huiyizhuo-site/src/components/model-orbit.tsx
+    litellm/ui/huiyizhuo-site/src/components/ui/button-clean.tsx
+    litellm/ui/huiyizhuo-site/src/components/ui/code-block-clean.tsx
+    litellm/ui/huiyizhuo-site/src/content.ts
+    litellm/ui/huiyizhuo-site/src/main.tsx
+    litellm/ui/huiyizhuo-site/src/prerender.tsx
+    litellm/ui/huiyizhuo-site/src/styles.css
+    litellm/ui/huiyizhuo-site/tsconfig.json
+    litellm/ui/huiyizhuo-site/vite.config.ts
+    tests/unit/proxy/test_component_allowlists.py
+    tests/unit/proxy/test_public_site.py
+check: linting Python (make lint)
+uv sync --inexact --frozen --group proxy-dev --group e2e-dev
+Checked 224 packages in 31ms
+uv run --no-sync python litellm/scripts/prisma_generate_if_needed.py
+Prisma client already generated for litellm/proxy/schema.prisma (prisma 0.11.0); skipping prisma generate
+uv run --no-sync python litellm/scripts/check_mcp_operation_boundary.py
+uv run --no-sync python litellm/scripts/ruff_strict_gate.py --base "origin/litellm_huiyizhuo"
+uv run --no-sync python litellm/scripts/type_discipline_gate.py --base "origin/litellm_huiyizhuo"
+uv run --no-sync python litellm/scripts/test_quality_gate.py --base "origin/litellm_huiyizhuo"
+uv run --no-sync python litellm/scripts/openapi_docs_gate.py --base "origin/litellm_huiyizhuo"
+uv run --no-sync python litellm/scripts/type_check_gate.py --base "origin/litellm_huiyizhuo"
+uv run --no-sync basedpyright tests/e2e tests/e2e_harness
+cd litellm && uv run --no-sync python ../tests/documentation_tests/test_circular_imports.py && cd ..
+No LiteLLM type hints found.
+4 files already formatted
+MCP operation boundary: passed
+cd litellm && uv run --no-sync ruff check . && cd ..
+All checks passed!
+uv run --no-sync ruff check --config .github/linters/ruff-tests.toml tests
+All checks passed!
+no usable CI artifact named ruff-strict-counts-1137e01431502b33; computing base counts locally
+[from litellm import *] OK! no issues!
+OK: no strict rule grew past its merge-base count (base origin/litellm_huiyizhuo)
+0 errors, 0 warnings, 0 notes
+no usable CI artifact named type-discipline-counts-5962af6a91e4fcda; computing base counts locally
+no usable CI artifact named openapi-docs-counts-4d097b30756bbf0b; computing base counts locally
+no usable CI artifact named test-quality-counts-96eb9621102f80c6; computing base counts locally
+OK: no LIT rule grew past its merge-base count (base origin/litellm_huiyizhuo)
+OK: no TQ rule grew past its merge-base count (base origin/litellm_huiyizhuo)
+OK: every basedpyright rule is within its ceiling (90296 errors total, base 0c22163c781a)
+OK: no OA rule grew past its merge-base count (base origin/litellm_huiyizhuo)
+check: ruff format --check (scoped litellm files)
+2 files already formatted
+check: checking the lazy OpenAPI snapshot and dashboard API types are in sync (npm run gen:api)
+Prisma client already generated for litellm/proxy/schema.prisma (prisma 0.11.0); skipping prisma generate
+wrote 39 feature fragments to /Users/leo/Projects/huiyizhuo-com/litellm/litellm/proxy/_lazy_openapi_snapshot.json
+
+> litellm-dashboard@0.1.0 gen:api
+> node scripts/gen-api-types.mjs
+
+✨ openapi-typescript 7.13.0
+🚀 /var/folders/kp/nnl11kd14d55mkyzzhstzw480000gp/T/litellm-openapi-yYQVRS/openapi.json → /Users/leo/Projects/huiyizhuo-com/litellm/litellm/ui/litellm-dashboard/src/lib/http/schema.d.ts [2.6s]
+check: summary
+    ran:     Python lint (make lint)
+    skipped: tests/e2e checks (basedpyright + raw HTTP client ban) (no tests/e2e Python files in scope)
+    ran:     test-tree lint (.github/linters/ruff-tests.toml + test-quality gate)
+    skipped: dashboard lint (prettier + eslint + lint budgets) (no dashboard files in scope)
+    ran:     dashboard API-type sync (npm run gen:api)
+check: PASS

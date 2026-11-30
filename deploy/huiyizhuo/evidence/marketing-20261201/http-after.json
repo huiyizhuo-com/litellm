@@ -1,0 +1,285 @@
+{
+  "commit": "ceb3602d4221f8c4778e62a71e22a451a844ca33",
+  "captured_at": "2026-11-30T18:21:02.936036+00:00",
+  "base_url": "http://127.0.0.1:4196",
+  "baseline": false,
+  "responses": [
+    {
+      "method": "GET",
+      "path": "/",
+      "status": 200,
+      "type": "text/html",
+      "title": "汇一桌 · 企业的多模型入口",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/guide",
+      "status": 200,
+      "type": "text/html",
+      "title": "快速开始 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/pricing",
+      "status": 200,
+      "type": "text/html",
+      "title": "采购与定价 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/enterprise",
+      "status": 200,
+      "type": "text/html",
+      "title": "企业方案 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/suppliers",
+      "status": 200,
+      "type": "text/html",
+      "title": "模型供应商 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/leaderboard",
+      "status": 200,
+      "type": "text/html",
+      "title": "模型排行榜 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/routing",
+      "status": 200,
+      "type": "text/html",
+      "title": "质量与路由 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/about",
+      "status": 200,
+      "type": "text/html",
+      "title": "关于汇一桌 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/support",
+      "status": 200,
+      "type": "text/html",
+      "title": "支持与联系 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/data",
+      "status": 200,
+      "type": "text/html",
+      "title": "数据处理说明 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/trust",
+      "status": 200,
+      "type": "text/html",
+      "title": "信任中心 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/status",
+      "status": 200,
+      "type": "text/html",
+      "title": "服务状态 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/terms",
+      "status": 200,
+      "type": "text/html",
+      "title": "法律与信任 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/privacy",
+      "status": 200,
+      "type": "text/html",
+      "title": "法律与信任 · 汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/docs",
+      "status": 200,
+      "type": "text/html",
+      "title": "LiteLLM API - Swagger UI",
+      "swagger": true
+    },
+    {
+      "method": "GET",
+      "path": "/site-mark.svg",
+      "status": 200,
+      "type": "image/svg+xml"
+    },
+    {
+      "method": "GET",
+      "path": "/health/readiness",
+      "status": 200,
+      "type": "application/json",
+      "body": {
+        "status": "healthy",
+        "db": "Not connected"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/missing",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/v1/unknown",
+      "status": 404,
+      "type": "application/json",
+      "body": {
+        "detail": "Not Found"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/embeddings",
+      "status": 405,
+      "type": "application/json",
+      "body": {
+        "detail": "Method Not Allowed"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/completions",
+      "status": 405,
+      "type": "application/json",
+      "body": {
+        "detail": "Method Not Allowed"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "status": 405,
+      "type": "application/json",
+      "body": {
+        "detail": "Method Not Allowed"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/ui/",
+      "status": 200,
+      "type": "text/html",
+      "title": "汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/ui/model_hub",
+      "status": 200,
+      "type": "text/html",
+      "title": "汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/ui/login",
+      "status": 200,
+      "type": "text/html",
+      "title": "汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/ui/chat",
+      "status": 200,
+      "type": "text/html",
+      "title": "汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/ui/providers/apply",
+      "status": 200,
+      "type": "text/html",
+      "title": "汇一桌",
+      "swagger": false
+    },
+    {
+      "method": "GET",
+      "path": "/site-assets/index-CMI3iKw2.js",
+      "status": 200,
+      "type": "text/javascript"
+    },
+    {
+      "method": "GET",
+      "path": "/site-assets/index-DEGXewiR.css",
+      "status": 200,
+      "type": "text/css"
+    },
+    {
+      "method": "HEAD",
+      "path": "/",
+      "status": 200,
+      "type": "text/html",
+      "title": null,
+      "swagger": false
+    },
+    {
+      "method": "HEAD",
+      "path": "/guide",
+      "status": 200,
+      "type": "text/html",
+      "title": null,
+      "swagger": false
+    },
+    {
+      "method": "HEAD",
+      "path": "/site-mark.svg",
+      "status": 200,
+      "type": "image/svg+xml"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/chat/completions",
+      "status": 401,
+      "type": "application/json",
+      "error_type": "auth_error"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/embeddings",
+      "status": 401,
+      "type": "application/json",
+      "error_type": "auth_error"
+    },
+    {
+      "method": "GET",
+      "path": "/openapi.json",
+      "status": 200,
+      "type": "application/json",
+      "contains_chat_api": true,
+      "contains_site_pages": false
+    }
+  ]
+}

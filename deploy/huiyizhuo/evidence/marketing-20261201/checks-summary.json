@@ -1,0 +1,48 @@
+{
+  "base_commit": "0c22163c781ac3b1da751e6190f6409e34338b70",
+  "frontend_tests": {
+    "passed": 5
+  },
+  "python_affected_tests": {
+    "passed": 67,
+    "warnings": 192
+  },
+  "ci_shard_coverage": {
+    "passed": 51,
+    "failed": 2,
+    "existing_unassigned_directory": "tests/unit/proxy/supplier_portal"
+  },
+  "checks": [
+    "Ruff default on affected Python files passed",
+    "Ruff strict on public_site and component entrypoints passed",
+    "Ruff test config on affected test files passed",
+    "Type discipline on public_site and component entrypoints passed",
+    "Python format on affected files passed",
+    "TypeScript noEmit passed",
+    "434 internal links and anchors passed",
+    "Dashboard API type generation passed with no schema.d.ts drift",
+    "Brand-based type gate passed after static route fix"
+  ],
+  "docker_marketing_builder": "passed",
+  "docker_full_runtime": "not completed, existing Dashboard Node heap exhaustion",
+  "production_deployment": "not performed",
+  "provider_calls": "not performed, no models configured",
+  "product_commit": "ceb3602d4221f8c4778e62a71e22a451a844ca33",
+  "http_requests_passed": 35,
+  "baseline_http_requests": 22,
+  "baseline_source": "full Git archive, original proxy source, reused unchanged native extension",
+  "screenshots": "baseline and final root, final Swagger/login, earlier identical UI mobile/guide",
+  "make_check": {
+    "status": "passed",
+    "base_ref": "origin/litellm_huiyizhuo",
+    "product_commit": "ceb3602d4221f8c4778e62a71e22a451a844ca33",
+    "log": "make-check.log",
+    "log_sha256": "832dca2f2c842759c21b02fe4289eeca3a65bf481918fb147fbdd6db85067518",
+    "skipped": [
+      "standalone e2e change checks, no changed e2e files",
+      "Dashboard lint, no changed Dashboard files"
+    ],
+    "e2e_basedpyright": "0 errors, executed by Python lint"
+  },
+  "qa_resources_cleaned": true
+}

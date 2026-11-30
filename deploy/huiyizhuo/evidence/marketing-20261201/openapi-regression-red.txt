@@ -1,0 +1,25 @@
+Recorded result from the earlier executed regression, summarized from its tool output.
+This file is a transcription of that run, not a new test execution or a complete pytest log.
+
+Command run from /Users/leo/Projects/huiyizhuo-com/litellm
+rtk proxy .venv/bin/python -m pytest tests/unit/proxy/test_public_site.py -q
+
+At this point the test forced every FastAPI APIRoute.include_in_schema to True,
+matching the dashboard schema generator, and public_site.py still used add_api_route.
+
+Observed failure
+FAILED tests/unit/proxy/test_public_site.py::test_mounted_public_site_serves_pages_assets_and_preserves_api_routes
+tests/unit/proxy/test_public_site.py:65
+assert set(app.openapi()["paths"]) == {"/health/readiness", "/embeddings"}
+
+Extra items in the actual OpenAPI paths
+'/'
+'/suppliers'
+'/site-mark.svg'
+
+Observed pytest summary
+1 failed, 1 passed in 1.06s
+
+After replacing the static page registrations with Starlette add_route and adding
+the Request parameter required by Starlette, the same assertion passed. The final
+combined public-site and component regression run passed 67 tests with 192 existing warnings.

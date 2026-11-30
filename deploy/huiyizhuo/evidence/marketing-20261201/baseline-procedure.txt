@@ -1,0 +1,32 @@
+Baseline product SHA 0c22163c781ac3b1da751e6190f6409e34338b70
+Source export /Volumes/UNITEK 512GB/huiyizhuo-marketing-baseline-20261201-content-review
+Created using rtk proxy git archive --format=tar 0c22163c781ac3b1da751e6190f6409e34338b70 followed by rtk proxy tar -xf source.tar -C <export>. The intermediate archive was removed after extraction.
+No worktree, install, or build was created.
+
+Launch cwd /Volumes/UNITEK 512GB/huiyizhuo-marketing-baseline-20261201-content-review
+PYTHONPATH=/Volumes/UNITEK 512GB/huiyizhuo-marketing-baseline-20261201-content-review
+PYTHON_DOTENV_DISABLED=1 LITELLM_MODE=PRODUCTION LITELLM_LOCAL_MODEL_COST_MAP=True
+Unset inherited DATABASE_* and DIRECT_URL, IAM_TOKEN_DB_AUTH, AZURE_POSTGRESQL_AUTH, LITELLM_MASTER_KEY, DOCS_URL, NO_DOCS, ROOT_REDIRECT_URL.
+Command rtk proxy /Users/leo/Projects/huiyizhuo-com/litellm/.venv/bin/python '/Volumes/UNITEK 512GB/huiyizhuo-marketing-baseline-20261201-content-review/litellm/proxy/proxy_cli.py' --config /tmp/huiyizhuo-site-qa-20261201/config.yaml --host 127.0.0.1 --port 4197 --num_workers 2 --detailed_debug --reload --use_v2_migration_resolver
+RTK parent PID 82285
+Configuration reused /tmp/huiyizhuo-site-qa-20261201/config.yaml with empty model_list and both router/coordination Redis at 127.0.0.1:6396. No secret values recorded.
+Reused native extension SHA-256 dfda68688f09c11353d492a250fecc80b49b0f643b90d4551a46ca7a6c92beb9
+Reused native extension symlink /Volumes/UNITEK 512GB/huiyizhuo-marketing-baseline-20261201-content-review/litellm/rust_bridge/_native.abi3.so -> /Users/leo/Projects/huiyizhuo-com/litellm/litellm/rust_bridge/_native.abi3.so
+Export contains its own archived Dashboard out, no Dashboard symlink used.
+Import probe exit 0
+BASELINE_SOURCE_PATH=/Volumes/UNITEK 512GB/huiyizhuo-marketing-baseline-20261201-content-review/litellm/proxy/proxy_server.py
+Final archived capture command from current repository root
+rtk proxy .venv/bin/python deploy/huiyizhuo/evidence/marketing-20261201/audit-http.py --base-url http://127.0.0.1:4197 --commit 0c22163c781ac3b1da751e6190f6409e34338b70 --baseline > deploy/huiyizhuo/evidence/marketing-20261201/http-before.json
+Server worker PIDs 84401 and 84201 both reached Application startup complete.
+Baseline reloader PID 82286.
+Browser root showed rendered Swagger with 1153 operation blocks before home-before.png was captured.
+
+Both baseline server workers completed startup.
+INFO:     Uvicorn running on http://127.0.0.1:4197 (Press CTRL+C to quit)
+INFO:     Started reloader process [82286] using StatReload
+INFO:     Started server process [84401]
+INFO:     Started server process [84201]
+INFO:     Application startup complete.
+INFO:     Application startup complete.
+HTTP evidence baseline-http.json captured from the ready baseline server. Root is Swagger HTML 200, /guide /docs /missing are JSON 404, readiness is healthy with database Not connected.
+4197 remains running for before screenshots. Root rtk PID 82285, reloader PID 82286, server PIDs 84401, 84201. Cleanup delegated to parent.

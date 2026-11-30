@@ -1,0 +1,62 @@
+[
+  {
+    "path": "/",
+    "viewport": 390,
+    "documentWidth": 390,
+    "heading": "汇聚好模型，让企业用得更从容。"
+  },
+  {
+    "path": "/",
+    "viewport": 320,
+    "documentWidth": 320,
+    "heading": "汇聚好模型，让企业用得更从容。"
+  },
+  {
+    "path": "/guide",
+    "viewport": 390,
+    "documentWidth": 390,
+    "heading": "从一条请求，连接你的第一个模型。"
+  },
+  {
+    "path": "/guide",
+    "viewport": 320,
+    "documentWidth": 320,
+    "heading": "从一条请求，连接你的第一个模型。"
+  },
+  {
+    "path": "/suppliers",
+    "viewport": 390,
+    "documentWidth": 390,
+    "heading": "每一条供货线路，都以实际上架为准。"
+  },
+  {
+    "path": "/suppliers",
+    "viewport": 320,
+    "documentWidth": 320,
+    "heading": "每一条供货线路，都以实际上架为准。"
+  },
+  {
+    "path": "/leaderboard",
+    "viewport": 390,
+    "documentWidth": 390,
+    "heading": "只展示有样本、有口径的测量结果。"
+  },
+  {
+    "path": "/leaderboard",
+    "viewport": 320,
+    "documentWidth": 320,
+    "heading": "只展示有样本、有口径的测量结果。"
+  },
+  {
+    "path": "/status",
+    "viewport": 390,
+    "documentWidth": 390,
+    "heading": "分清平台就绪与模型可用。"
+  },
+  {
+    "path": "/status",
+    "viewport": 320,
+    "documentWidth": 320,
+    "heading": "分清平台就绪与模型可用。"
+  }
+]
