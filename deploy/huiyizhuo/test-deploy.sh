@@ -4,7 +4,7 @@ source_dir=$(cd "$(dirname "$0")" && pwd)
 workspace=$(mktemp -d /tmp/huiyizhuo-deploy-test.XXXXXXXX)
 trap 'rm -rf -- "$workspace"' EXIT
 old_image="ghcr.io/pixcook-ai/litellm-huiyizhuo@sha256:$(printf 'a%.0s' {1..64})"
-new_image="ghcr.io/pixcook-ai/litellm-huiyizhuo@sha256:$(printf 'b%.0s' {1..64})"
+new_image="ghcr.io/huiyizhuo-com/litellm-huiyizhuo@sha256:$(printf 'b%.0s' {1..64})"
 mkdir -p "$workspace/bin" "$workspace/opt/preview"
 sed "s|^base=/opt/huiyizhuo$|base=$workspace/opt|" "$source_dir/deploy" > "$workspace/deploy"
 cp "$source_dir/compose.yaml" "$source_dir/config.yaml" "$workspace/opt/"
@@ -37,6 +37,14 @@ export TEST_DIR=$workspace
 export PATH="$workspace/bin:$PATH"
 if bash "$workspace/deploy" preview 'alpine:latest' > /dev/null 2>&1; then
   echo 'Untrusted image was accepted' >&2; exit 1
+fi
+if bash "$workspace/deploy" preview "$old_image" > /dev/null 2>&1; then
+  echo 'Legacy image was accepted for a new deployment' >&2; exit 1
+fi
+wrapper_status=0
+SSH_ORIGINAL_COMMAND="deploy preview $old_image" bash "$source_dir/ssh-deploy" preview > /dev/null 2>&1 || wrapper_status=$?
+if [[ $wrapper_status != 64 ]]; then
+  echo 'Legacy image was not rejected by the SSH deployment wrapper' >&2; exit 1
 fi
 if SSH_ORIGINAL_COMMAND="deploy production $new_image" bash "$source_dir/ssh-deploy" preview > /dev/null 2>&1; then
   echo 'Cross-environment SSH command was accepted' >&2; exit 1

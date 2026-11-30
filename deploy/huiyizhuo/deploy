@@ -13,7 +13,7 @@ case "$environment" in
   production) port=18400; domain=huiyizhuo.com ;;
   *) echo 'Invalid environment' >&2; exit 64 ;;
 esac
-if [[ ! $image =~ ^ghcr[.]io/pixcook-ai/litellm-huiyizhuo@sha256:[a-f0-9]{64}$ ]]; then
+if [[ ! $image =~ ^ghcr[.]io/huiyizhuo-com/litellm-huiyizhuo@sha256:[a-f0-9]{64}$ ]]; then
   echo 'Invalid image digest' >&2
   exit 64
 fi
@@ -68,7 +68,7 @@ compose() {
 old_image=''
 if [[ -f release.env ]]; then
   old_image=$(sed -n 's/^IMAGE=//p' release.env)
-  if [[ ! $old_image =~ ^ghcr[.]io/pixcook-ai/litellm-huiyizhuo@sha256:[a-f0-9]{64}$ ]]; then
+  if [[ ! $old_image =~ ^ghcr[.]io/(huiyizhuo-com|pixcook-ai)/litellm-huiyizhuo@sha256:[a-f0-9]{64}$ ]]; then
     echo 'Invalid previous release file' >&2
     exit 65
   fi
