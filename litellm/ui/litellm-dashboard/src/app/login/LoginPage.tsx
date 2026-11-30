@@ -31,7 +31,7 @@ import { z } from "zod";
 import { useWorker } from "@/hooks/useWorker";
 import i18n from "@/i18n/i18n";
 import { uiHref } from "@/utils/uiHref";
-import { BRAND_DOMAIN, BRAND_LOGO_PATH, BRAND_NAME, BRAND_SLOGAN } from "@/lib/brand";
+import { BRAND_DOMAIN, BRAND_LOGO_PATH, BRAND_SLOGAN } from "@/lib/brand";
 import { productNames } from "@/i18n/untranslated/productNames";
 
 const loginSchema = z.object({
@@ -238,7 +238,7 @@ function LoginPageContent() {
               <LoginLogo />
 
               <div className="text-center">
-                <h3 className="text-2xl font-semibold text-foreground">{BRAND_NAME}</h3>
+                <h3 className="text-2xl font-semibold text-foreground">{t("login.form.title")}</h3>
                 <p className="text-sm text-muted-foreground">{BRAND_SLOGAN}</p>
                 <p className="text-xs text-muted-foreground">{BRAND_DOMAIN}</p>
               </div>
