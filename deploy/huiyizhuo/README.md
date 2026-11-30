@@ -18,6 +18,8 @@
 
 新部署仅接受 huiyizhuo-com 命名空间的镜像。读取上一次发布时兼容 pixcook-ai 命名空间，以便首次迁移后仍可回退旧镜像。首次发布新命名空间镜像前，先更新服务器上的 deploy 和 ssh-deploy。
 
+公开官网由应用镜像中的静态页面提供。根路径和官网内容页由代理进程返回，`/ui` 继续进入 LiteLLM 控制台，模型 API 仍由现有代理路由处理。检测到官网构建产物时，API 文档默认使用 `/docs`，与官网接入指南 `/guide` 分开。`NO_DOCS` 仍可关闭 API 文档。环境中显式设置的 `DOCS_URL` 和 `ROOT_REDIRECT_URL` 仍优先生效，使用官网首页时不要将文档或重定向占用根路径。此接入面向本目录的 `proxy` 启动方式，独立 `ui` 组件仍只提供控制台。
+
 私有镜像可附加 GitHub 用户名，将临时 packages:read 令牌作为 stdin 唯一一行传入。令牌只写入临时 Docker 配置，退出时删除。
 
     deploy preview <完整镜像摘要> <github_actor>

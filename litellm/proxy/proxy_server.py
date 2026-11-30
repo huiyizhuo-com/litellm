@@ -1224,6 +1224,8 @@ from fastapi.security import OAuth2PasswordBearer
 from fastapi.security.api_key import APIKeyHeader
 from fastapi.staticfiles import StaticFiles
 
+from litellm.proxy.public_site import mount_public_site
+
 # import enterprise folder
 enterprise_router = APIRouter()
 try:
@@ -2290,8 +2292,21 @@ def ensure_unique_openapi_operation_ids(
     return openapi_schema
 
 
+public_site_directory: Final[str] = (
+    "/var/lib/litellm/site"
+    if os.path.isfile("/var/lib/litellm/site/index.html")
+    else os.path.join(os.path.dirname(__file__), "..", "ui", "huiyizhuo-site", "dist")
+)
+public_site_available: Final[bool] = os.path.isfile(os.path.join(public_site_directory, "index.html"))
+configured_docs_url: Final[str | None] = get_docs_url()
+docs_url: Final[str | None] = (
+    "/docs"
+    if public_site_available and configured_docs_url == "/" and not os.getenv("DOCS_URL")
+    else configured_docs_url
+)
+
 app = FastAPI(
-    docs_url=get_docs_url(),
+    docs_url=docs_url,
     redoc_url=get_redoc_url(),
     openapi_url=get_openapi_url(),
     title=title,
@@ -3284,7 +3299,6 @@ def mount_swagger_ui():
 
 mount_swagger_ui()
 
-docs_url: Final = get_docs_url()
 root_redirect_url: Final[str | None] = os.getenv("ROOT_REDIRECT_URL")
 if docs_url != "/" and root_redirect_url is not None:
 
@@ -23027,6 +23041,7 @@ async def get_routes():
 #     return {"token": token}
 
 
+mount_public_site(app, public_site_directory)
 app.include_router(router)
 app.include_router(response_router)
 app.include_router(public_endpoints_router)

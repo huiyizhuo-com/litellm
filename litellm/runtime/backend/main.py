@@ -13,7 +13,7 @@ from contextlib import asynccontextmanager
 from typing import Final
 
 from starlette.applications import Starlette
-from starlette.routing import Mount
+from starlette.routing import BaseRoute, Mount
 from starlette.types import Lifespan
 
 # See litellm/runtime/gateway/main.py for why we assemble DATABASE_URL(s) here before
@@ -23,7 +23,6 @@ from litellm.proxy.db.db_url_settings import DatabaseURLSettings
 DatabaseURLSettings.from_env().apply_to_env()
 
 from litellm.proxy.proxy_server import app
-
 from litellm.runtime.backend.routes.allowlist import (
     BACKEND_EXACT_PATHS,
     BACKEND_MOUNT_PATHS,
@@ -31,9 +30,12 @@ from litellm.runtime.backend.routes.allowlist import (
 )
 
 
-def _is_backend_route(route) -> bool:
+def _is_backend_route(route: BaseRoute) -> bool:
     """Keep the route on the backend if its path is in the management surface."""
-    path = getattr(route, "path", None)
+    route_name: Final[object] = getattr(route, "name", None)
+    if isinstance(route_name, str) and route_name.startswith("public_site:"):
+        return False
+    path: Final = getattr(route, "path", None)
     if path is None:
         return False
     if isinstance(route, Mount):

@@ -44,6 +44,22 @@ RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline
 COPY litellm/ui/litellm-dashboard/ ./
 RUN npm run build
 
+FROM --platform=$BUILDPLATFORM $UI_BUILD_IMAGE AS marketing-builder
+
+ENV npm_config_fund=false \
+    npm_config_audit=false
+
+WORKDIR /marketing
+
+COPY litellm/ui/huiyizhuo-site/package.json litellm/ui/huiyizhuo-site/package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm npm ci --prefer-offline
+
+COPY litellm/ui/huiyizhuo-site/index.html litellm/ui/huiyizhuo-site/tsconfig.json litellm/ui/huiyizhuo-site/vite.config.ts ./
+COPY litellm/ui/huiyizhuo-site/public/ ./public/
+COPY litellm/ui/huiyizhuo-site/scripts/ ./scripts/
+COPY litellm/ui/huiyizhuo-site/src/ ./src/
+RUN npm run build
+
 # Builder stage
 FROM $LITELLM_BUILD_IMAGE AS builder
 
@@ -130,6 +146,8 @@ RUN mkdir -p /var/lib/litellm/ui /var/lib/litellm/assets && \
     cp -r litellm/proxy/_experimental/out/. /var/lib/litellm/ui/ && \
     cp litellm/proxy/logo.png /var/lib/litellm/assets/logo.png && \
     touch /var/lib/litellm/ui/.litellm_ui_ready
+
+COPY --from=marketing-builder /marketing/dist/. /var/lib/litellm/site/
 
 FROM $LITELLM_BUILD_IMAGE AS liteadmin-builder
 COPY --from=uvbin /uv /usr/local/bin/uv

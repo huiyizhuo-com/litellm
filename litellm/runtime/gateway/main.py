@@ -14,7 +14,7 @@ from contextlib import AsyncExitStack, asynccontextmanager
 from typing import Final
 
 from starlette.applications import Starlette
-from starlette.routing import Mount
+from starlette.routing import BaseRoute, Mount
 from starlette.types import Lifespan
 
 # Assemble DATABASE_URL (+ DATABASE_URL_READ_REPLICA) from the discrete
@@ -36,14 +36,17 @@ from gateway.routes.allowlist import (
 from litellm.proxy.proxy_server import app
 
 
-def _is_gateway_route(route) -> bool:
+def _is_gateway_route(route: BaseRoute) -> bool:
     """Keep the route on the gateway if its path is in the LLM data-plane surface.
 
     Prometheus registers /metrics as a Mount (``app.mount("/metrics", make_asgi_app())``),
     so Mounts are matched against GATEWAY_MOUNT_PATHS instead of being dropped with
     the UI static mounts.
     """
-    path = getattr(route, "path", None)
+    route_name: Final[object] = getattr(route, "name", None)
+    if isinstance(route_name, str) and route_name.startswith("public_site:"):
+        return False
+    path: Final = getattr(route, "path", None)
     if path is None:
         return False
     if isinstance(route, Mount):
