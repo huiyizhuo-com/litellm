@@ -1,7 +1,9 @@
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Final
 
 from fastapi import FastAPI
+from fastapi.routing import APIRoute
 from fastapi.testclient import TestClient
 
 from litellm.proxy.public_site import mount_public_site
@@ -20,11 +22,11 @@ def test_mounted_public_site_serves_pages_assets_and_preserves_api_routes(tmp_pa
     app: Final[FastAPI] = FastAPI(docs_url="/docs")
 
     @app.get("/health/readiness")
-    def readiness() -> dict[str, str]:
+    def readiness() -> Mapping[str, str]:
         return {"status": "healthy"}
 
     @app.post("/embeddings")
-    def embeddings() -> dict[str, str]:
+    def embeddings() -> Mapping[str, str]:
         return {"status": "accepted"}
 
     mount_public_site(app, str(site))
@@ -56,6 +58,12 @@ def test_mounted_public_site_serves_pages_assets_and_preserves_api_routes(tmp_pa
     assert api_not_found.json() == {"detail": "Not Found"}
     assert wrong_method.status_code == 405
     assert wrong_method.json() == {"detail": "Method Not Allowed"}
+
+    for route in app.routes:
+        if isinstance(route, APIRoute):
+            route.include_in_schema = True
+    app.openapi_schema = None
+    assert set(app.openapi()["paths"]) == {"/health/readiness", "/embeddings"}
 
 
 def test_public_site_is_not_mounted_without_a_built_index(tmp_path: Path) -> None:
