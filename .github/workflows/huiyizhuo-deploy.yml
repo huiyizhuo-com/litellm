@@ -16,11 +16,11 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  IMAGE: ghcr.io/pixcook-ai/litellm-huiyizhuo
+  IMAGE: ghcr.io/huiyizhuo-com/litellm-huiyizhuo
 
 jobs:
   build:
-    if: github.repository == 'pixcook-ai/litellm' && github.ref == 'refs/heads/litellm_huiyizhuo'
+    if: github.repository == 'huiyizhuo-com/litellm' && github.ref == 'refs/heads/litellm_huiyizhuo'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -71,7 +71,7 @@ jobs:
             "${SSH_KEY:?缺少部署密钥}" "${SSH_KNOWN_HOSTS:?缺少服务器公钥}"
           : "${GHCR_TOKEN:?缺少镜像读取令牌}"
           [[ "$GITHUB_ACTOR" =~ ^[a-zA-Z0-9-]+$ ]]
-          [[ "$DEPLOY_IMAGE" =~ ^ghcr[.]io/pixcook-ai/litellm-huiyizhuo@sha256:[a-f0-9]{64}$ ]]
+          [[ "$DEPLOY_IMAGE" =~ ^ghcr[.]io/huiyizhuo-com/litellm-huiyizhuo@sha256:[a-f0-9]{64}$ ]]
           umask 077
           ssh_dir=$(mktemp -d "$RUNNER_TEMP/huiyizhuo-ssh.XXXXXXXX")
           trap 'rm -rf -- "$ssh_dir"' EXIT
@@ -118,7 +118,7 @@ jobs:
             "${SSH_KEY:?缺少部署密钥}" "${SSH_KNOWN_HOSTS:?缺少服务器公钥}"
           : "${GHCR_TOKEN:?缺少镜像读取令牌}"
           [[ "$GITHUB_ACTOR" =~ ^[a-zA-Z0-9-]+$ ]]
-          [[ "$DEPLOY_IMAGE" =~ ^ghcr[.]io/pixcook-ai/litellm-huiyizhuo@sha256:[a-f0-9]{64}$ ]]
+          [[ "$DEPLOY_IMAGE" =~ ^ghcr[.]io/huiyizhuo-com/litellm-huiyizhuo@sha256:[a-f0-9]{64}$ ]]
           umask 077
           ssh_dir=$(mktemp -d "$RUNNER_TEMP/huiyizhuo-ssh.XXXXXXXX")
           trap 'rm -rf -- "$ssh_dir"' EXIT

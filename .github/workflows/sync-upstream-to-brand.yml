@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   sync:
-    if: github.repository == 'pixcook-ai/litellm'
+    if: github.repository == 'huiyizhuo-com/litellm'
     runs-on: ubuntu-latest
     permissions:
       contents: write
