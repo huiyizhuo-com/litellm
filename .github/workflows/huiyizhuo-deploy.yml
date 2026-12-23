@@ -20,6 +20,7 @@ env:
 
 jobs:
   build:
+    name: 构建汇一桌品牌镜像
     if: github.repository == 'huiyizhuo-com/litellm' && github.ref == 'refs/heads/litellm_huiyizhuo'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
