@@ -42,12 +42,23 @@ if [ $? -ne 0 ]; then
     exit 1
 fi
 
-set -e
-UI_BASE_PATH="$UI_BASE_PATH" npm run build
-bash ./check_brand_export.sh ./out
-destination_dir="../../proxy/_experimental/out"
-mkdir -p "$destination_dir"
-rm -rf "$destination_dir"/*
-cp -R ./out/. "$destination_dir/"
-bash ./check_brand_export.sh "$destination_dir"
-echo "Deployment completed."
+if UI_BASE_PATH="$UI_BASE_PATH" npm run build; then
+    set -e
+    bash ./check_brand_export.sh ./out
+
+    # Specify the destination directory
+    destination_dir="../../proxy/_experimental/out"
+    mkdir -p "$destination_dir"
+
+    # Remove existing files in the destination directory
+    rm -rf "$destination_dir"/*
+
+    # Copy the contents of the output directory to the specified destination
+    cp -r ./out/* "$destination_dir"
+    bash ./check_brand_export.sh "$destination_dir"
+
+    echo "Deployment completed."
+else
+    echo "Build failed. Deployment aborted." >&2
+    exit 1
+fi
