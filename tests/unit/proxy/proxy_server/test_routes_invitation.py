@@ -302,7 +302,7 @@ def test_invitation_new_with_master_key_adds_its_user_only_within_the_license_se
     from litellm.proxy._types import LitellmUserRoles
     from litellm.proxy.auth.litellm_license import LicenseCheck
 
-    license_check: Final = LicenseCheck()
+    license_check: Final = LicenseCheck(enterprise_features=False)
     license_check.airgapped_license_data = {"max_users": max_users}  # pyright: ignore[reportAttributeAccessIssue]  # a test license needs only the seat cap
     prisma, users = _invitation_database(
         {"user-target": {"user_id": "user-target"}, **other_rows}, users_the_read_replica_has_not_seen=unseen_by_replica
