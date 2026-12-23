@@ -108,7 +108,8 @@ class ModelKind:
     async def apply(
         self, client: DataplaneClient, dataplane: Dataplane, target: MappedModel, change: ModelComparison
     ) -> Failure | None:
-        assert target.desired is not None
+        if target.desired is None:
+            raise AssertionError()
         return await apply_model(client, dataplane, target, target.desired, change)
 
     def audit(self, target: MappedModel, change: ModelComparison | None, outcome: Failure | None) -> AuditEntry | None:

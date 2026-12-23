@@ -132,7 +132,8 @@ class Chat:
         if max_tool_rounds < 0:
             raise ValueError("max_tool_rounds must be nonnegative")
         validated_model: Final = ChatDraft(default_model=default_model).default_model
-        assert validated_model is not None
+        if validated_model is None:
+            raise AssertionError()
         self.default_model = validated_model
         self.store = store
         self._system_prompt = system_prompt
@@ -185,7 +186,8 @@ class Chat:
         definitions: Final = (*self._definitions, *(tool.definition() for tool in discovered))
         reservation: Final = await self._reserve(owner, current, request)
         requested: Final = reservation.requested_model
-        assert requested is not None
+        if requested is None:
+            raise AssertionError()
         assistant_id: Final = f"assistant-{reservation.id}"
         resolved: str | None = None  # rebind-ok: provider reports its model during streaming
         reason: str | None = None  # rebind-ok: provider reports its finish reason during streaming

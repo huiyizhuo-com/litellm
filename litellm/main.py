@@ -1263,7 +1263,8 @@ class _AsyncTextCompletionStream:
                 )
                 self._iterator = iterator
             active_iterator: Final = self._iterator
-            assert active_iterator is not None
+            if active_iterator is None:
+                raise AssertionError()
             line: Final[object] = await anext(active_iterator)
             print_verbose(f"line in async streaming: {line}")
             return line

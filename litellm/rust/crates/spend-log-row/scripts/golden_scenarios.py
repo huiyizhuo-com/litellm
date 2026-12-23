@@ -226,7 +226,8 @@ def test_a_golden_scenario_row(monkeypatch: pytest.MonkeyPatch, name: str) -> No
 
     row: Final = get_logging_payload(kwargs=kwargs, response_obj={"id": f"resp-{name}"}, start_time=_NOW, end_time=_NOW)
 
-    assert row["request_id"] == f"resp-{name}"
+    if row["request_id"] != f"resp-{name}":
+        raise AssertionError()
 
 
 def _nested(depth: int) -> object:
@@ -550,7 +551,8 @@ def test_a_golden_extra_scenario_row(monkeypatch: pytest.MonkeyPatch, name: str)
         end_time=_NOW,
     )
 
-    assert row["call_type"] == kwargs["call_type"]
+    if row["call_type"] != kwargs["call_type"]:
+        raise AssertionError()
 
 
 _LEDGER_SCENARIOS: Final[dict[str, tuple[str, dict[str, object], dict[str, object], float]]] = {
@@ -695,4 +697,5 @@ def test_a_golden_ledger_scenario(monkeypatch: pytest.MonkeyPatch, name: str) ->
         ),
     )
 
-    assert columns["spend"] == cost
+    if columns["spend"] != cost:
+        raise AssertionError()

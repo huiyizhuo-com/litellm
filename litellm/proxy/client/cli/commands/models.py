@@ -150,7 +150,8 @@ def list_models(ctx: click.Context, output_format: Literal["table", "json"], sor
     """List all available models alphabetically, or use --no-sort for proxy order."""
     client: Final = create_client(ctx)
     models_list: Final = as_object_list(client.models.list())
-    assert models_list is not None
+    if models_list is None:
+        raise AssertionError()
     ordered_models: Final = (
         sorted(models_list, key=lambda model: _str_field(require_get(model), "id", "").casefold())
         if sort

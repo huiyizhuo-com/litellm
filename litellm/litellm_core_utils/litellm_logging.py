@@ -2876,7 +2876,8 @@ class Logging(LiteLLMLoggingBaseClass):
                     and has_existing_body
                     and not should_redact_message_logging(self.model_call_details)
                 ):
-                    assert incoming_additional_args is not None and existing_additional_args is not None
+                    if incoming_additional_args is None or existing_additional_args is None:
+                        raise AssertionError()
                     preserved_replay_input: Final = _copy_value_for_retry(
                         existing_additional_args["complete_input_dict"]
                     )

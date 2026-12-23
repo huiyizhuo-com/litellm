@@ -101,7 +101,8 @@ class KeyKind:
         return await read_key(client, dataplane, ("key_id", target.key_id))
 
     def compare(self, target: MappedKey, observed: RegionalFleetKey) -> KeyChanges | None:
-        assert target.desired is not None
+        if target.desired is None:
+            raise AssertionError()
         return differences(target.desired, observed) or None
 
     def fields(self, change: KeyChanges) -> tuple[str, ...]:

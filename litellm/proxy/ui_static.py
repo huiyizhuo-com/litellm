@@ -506,7 +506,8 @@ class _ProxyUIFiles(_UIFiles):
         return super().lookup_path(path)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        assert scope["type"] == "http"
+        if scope["type"] != "http":
+            raise AssertionError()
         if not self.config_checked:
             await self.check_config()
             self.config_checked = True

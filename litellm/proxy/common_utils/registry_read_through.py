@@ -364,7 +364,8 @@ async def _reload_vector_store_indexes() -> None:
     from litellm.vector_stores.vector_store_registry import VectorStoreIndexRegistry
 
     prisma_client: Final = proxy_server.prisma_client
-    assert prisma_client is not None
+    if prisma_client is None:
+        raise AssertionError()
     _load_missing_vector_store_indexes(
         await VectorStoreIndexRegistry.get_vector_store_indexes_from_db_writer(WriterPinnedClient(prisma_client.db))
     )
@@ -401,7 +402,8 @@ async def _resync_vector_stores(vector_store_name: str) -> bool:
     if not _db_backed_registries_enabled("vector_stores"):
         return False
     prisma_client: Final = proxy_server.prisma_client
-    assert prisma_client is not None
+    if prisma_client is None:
+        raise AssertionError()
     stores: Final = await VectorStoreRegistry.get_vector_stores_by_name_from_db(
         WriterPinnedClient(prisma_client.db), vector_store_name
     )

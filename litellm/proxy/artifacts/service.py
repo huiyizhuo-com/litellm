@@ -517,7 +517,8 @@ def _azure_backend() -> BaseFileStorageBackend:
 def _object_storage(settings: ArtifactSettings) -> BaseFileStorageBackend:
     if settings.storage_backend != "s3":
         return _azure_backend()
-    assert settings.s3_bucket_name is not None and settings.s3_region_name is not None
+    if settings.s3_bucket_name is None or settings.s3_region_name is None:
+        raise AssertionError()
     return S3StorageBackend(
         S3StorageSettings(
             bucket=settings.s3_bucket_name,
