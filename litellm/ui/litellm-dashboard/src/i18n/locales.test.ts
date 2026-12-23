@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import i18n from "./i18n";
 import en from "./en";
+import baseEnglish from "./locales/en.json";
+import baseChinese from "./locales/zh-CN.json";
+import chinese from "./zh-CN";
 
 type Messages = { readonly [key: string]: string | Messages };
 
@@ -22,6 +25,16 @@ const pluralCounterpart = (key: string): string | null => {
 
 const entries = leaves(en, "");
 const keys = new Set(entries.map(([key]) => key));
+
+describe("Supplier translations", () => {
+  it.each([
+    [baseEnglish, en],
+    [baseChinese, chinese],
+  ])("keeps every base translation when adding supplier labels", (base, combined) => {
+    const merged = new Map(leaves(combined, ""));
+    expect(leaves(base, "").filter(([key, text]) => merged.get(key) !== text)).toEqual([]);
+  });
+});
 
 describe("English messages", () => {
   it("has a non-empty string at every leaf", () => {
