@@ -16,4 +16,4 @@ The Green theme follows the official `b1VnrI3s` color preset. Local radius and c
 
 Container drop shadows are disabled in the theme layer, including cards, tables and floating surfaces. Component border rings and keyboard focus indicators remain intact.
 
-The dashboard shell owns page padding through `--page-padding` (16px on narrow screens, 24px from 640px) and `--page-section-gap`. Shared Page and legacy wrappers marked `data-page-layout` have no outer spacing inside that shell. Preserve those markers when merging upstream. Do not strip spacing from arbitrary descendants. Lens and Aria use the workspace layout without shell padding. Router settings uses a named page-settings slot for its tab-level spacing. Internal cards, forms and tables retain their own content spacing.
+页面边距、滚动和选项卡布局跟随上游。品牌样式集中在 `brand-theme.css`，优先使用共享主题变量和已有的 `data-slot`，不在各个页面添加品牌布局标记。

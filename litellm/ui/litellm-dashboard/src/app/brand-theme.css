@@ -128,10 +128,6 @@
   background-color: var(--workspace);
 }
 
-[data-slot="page"] {
-  gap: 1.5rem;
-}
-
 [data-slot="data-table-frame"] {
   border-radius: var(--radius-2xl);
   background-color: var(--card);
@@ -266,37 +262,4 @@
 .lens-metric,
 .lens-toolbar {
   --tw-shadow: 0 0 #0000;
-}
-
-:root {
-  --page-padding: 1rem;
-  --page-section-gap: 1.5rem;
-}
-
-@media (min-width: 640px) {
-  :root {
-    --page-padding: 1.5rem;
-  }
-}
-
-[data-slot="dashboard-content"][data-layout="page"] {
-  padding: var(--page-padding);
-}
-
-[data-slot="dashboard-content"] [data-slot="page"],
-[data-slot="dashboard-content"] [data-page-layout] {
-  margin: 0;
-  padding: 0;
-}
-
-[data-slot="page"] {
-  gap: var(--page-section-gap);
-}
-
-[data-slot="page-settings"] > [data-slot="tabs"] > [data-slot="tabs-list"] {
-  margin: 0;
-}
-
-[data-slot="page-settings"] > [data-slot="tabs"] > [data-slot="tabs-content"] {
-  padding: var(--page-section-gap) 0 0;
 }
