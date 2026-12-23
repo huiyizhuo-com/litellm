@@ -723,13 +723,15 @@ class BaseResponsesAPIStreamingIterator:
         self, event: ResponsesAPIStreamingResponse, chunk_type: object
     ) -> ResponsesAPIStreamingResponse:
         response_obj: Final[object] = getattr(event, "response", None)
-        usage: Final = _event_field(response_obj, "usage")
-        if _event_field(usage, "input_tokens") is None or _event_field(usage, "output_tokens") is None:
-            self.logging_obj.mark_estimated_usage()
         estimate_wanted: Final = not self._replays_stored_stream and chunk_type in (
             ResponsesAPIStreamEvents.RESPONSE_COMPLETED,
             ResponsesAPIStreamEvents.RESPONSE_INCOMPLETE,
         )
+        usage: Final = _event_field(response_obj, "usage")
+        if estimate_wanted and (
+            _event_field(usage, "input_tokens") is None or _event_field(usage, "output_tokens") is None
+        ):
+            self.logging_obj.mark_estimated_usage()
         billed_response: Final[ResponsesAPIResponse | None] = _billed_terminal_response(
             response_obj, lambda: self._terminal_usage_estimate() if estimate_wanted else None
         )
