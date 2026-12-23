@@ -35,20 +35,16 @@ export function SidebarBrand({
   const { t } = useTranslation();
   const { state, isMobile, toggleSidebar, setOpenMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
-  const { logoUrl, logoUrlDark } = useTheme();
+  const { logoUrl: configuredLogo, logoUrlDark } = useTheme();
+  const logoUrl =
+    collapsed && configuredLogo === uiHref(BRAND_LOGO_PATH) ? uiHref(BRAND_LOGO_COMPACT_PATH) : configuredLogo;
   const [erroredDarkLogo, setErroredDarkLogo] = useState<string | null>(null);
   const { data: healthData } = useHealthReadinessDetails(accessToken);
   const version = healthData?.litellm_version;
   const baseUrl = getProxyBaseUrl();
-  const bundledBrandLogo = uiHref(collapsed ? BRAND_LOGO_COMPACT_PATH : BRAND_LOGO_PATH);
-  const usesBundledBrandLogo = logoUrl === uiHref(BRAND_LOGO_PATH);
-  const logoSrc = usesBundledBrandLogo
-    ? bundledBrandLogo
-    : logoUrl || bundledLogoSrc(baseUrl, { dark: false, monogram: collapsed });
+  const logoSrc = logoUrl || bundledLogoSrc(baseUrl, { dark: false, monogram: collapsed });
   const reachableDarkLogo = logoUrlDark === erroredDarkLogo ? null : logoUrlDark;
-  const darkLogoSrc = usesBundledBrandLogo
-    ? bundledBrandLogo
-    : reachableDarkLogo || logoUrl || bundledLogoSrc(baseUrl, { dark: true, monogram: collapsed });
+  const darkLogoSrc = reachableDarkLogo || logoUrl || bundledLogoSrc(baseUrl, { dark: true, monogram: collapsed });
   return (
     <SidebarHeader className="h-14 flex-none border-b border-border p-3 group-data-[collapsible=icon]:h-auto group-data-[collapsible=icon]:py-2">
       <div className="flex items-center justify-between gap-2 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:gap-1">

@@ -262,6 +262,22 @@ describe("Sidebar (leftnav)", () => {
     expect(dark).toHaveAttribute("src", uiHref("assets/logos/huiyizhuo-monogram.svg"));
   });
 
+  it("keeps a custom dark logo when the light logo uses the brand monogram", () => {
+    mockUseThemeImpl = () => ({
+      ...unbrandedTheme(),
+      logoUrl: uiHref(BRAND_LOGO_PATH),
+      logoUrlDark: "https://cdn.example.com/logo-dark.png",
+    });
+    renderWithProviders(<Sidebar collapsed />);
+
+    const { light, dark } = collapsedLogos();
+    expect(light).toHaveAttribute("src", uiHref("assets/logos/huiyizhuo-monogram.svg"));
+    expect(dark).toHaveAttribute("src", "https://cdn.example.com/logo-dark.png");
+
+    fireEvent.error(dark);
+    expect(dark).toHaveAttribute("src", light.getAttribute("src"));
+  });
+
   it("keeps a configured custom logo when collapsed instead of the LiteLLM monogram", () => {
     mockUseThemeImpl = () => ({
       ...unbrandedTheme(),

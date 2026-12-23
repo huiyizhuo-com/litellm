@@ -30,7 +30,7 @@ export function resolveThemeImages(
   const settings = themeImagesSchema.parse(data);
   const imageUrl = `${proxyBaseUrl ?? ""}/get_image`;
   return {
-    logoUrl: settings.logo_url_via_proxy ? imageUrl : settings.values.logo_url || uiHref(BRAND_LOGO_PATH),
+    logoUrl: settings.logo_url_via_proxy ? imageUrl : settings.values.logo_url || null,
     logoUrlDark: settings.logo_url_dark_via_proxy ? `${imageUrl}?theme=dark` : settings.values.logo_url_dark || null,
     faviconUrl: settings.values.favicon_url || null,
   };
@@ -52,7 +52,7 @@ interface ThemeProviderProps {
 }
 
 export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children, accessToken }) => {
-  const [logoUrl, setLogoUrl] = useState<string | null>(uiHref(BRAND_LOGO_PATH));
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [logoUrlDark, setLogoUrlDark] = useState<string | null>(null);
   const [faviconUrl, setFaviconUrl] = useState<string | null>(null);
 
@@ -96,8 +96,11 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children, accessTo
     }
   }, [faviconUrl]);
 
+  const resolvedLogo = logoUrl || uiHref(BRAND_LOGO_PATH);
   return (
-    <ThemeContext.Provider value={{ logoUrl, setLogoUrl, logoUrlDark, setLogoUrlDark, faviconUrl, setFaviconUrl }}>
+    <ThemeContext.Provider
+      value={{ logoUrl: resolvedLogo, setLogoUrl, logoUrlDark, setLogoUrlDark, faviconUrl, setFaviconUrl }}
+    >
       {children}
     </ThemeContext.Provider>
   );
