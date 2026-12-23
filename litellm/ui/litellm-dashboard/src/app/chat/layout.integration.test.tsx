@@ -1,6 +1,6 @@
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderWithProviders, screen, testQueryClient, within } from "@/../tests/test-utils";
+import { renderWithProviders, screen, testQueryClient, waitFor, within } from "@/../tests/test-utils";
 import { BRAND_NAME, BRAND_LOGO_PATH } from "@/lib/brand";
 import { uiHref } from "@/utils/uiHref";
 import { setServerRootPath } from "@/lib/serverRootPath";
@@ -115,7 +115,7 @@ describe("Chat layout product navigation", () => {
       const dark = within(logo).getByAltText("");
       const source = (path: string) => (path.startsWith("/get_image") ? `${getProxyBaseUrl()}${path}` : path);
       expect(light).toHaveAttribute("src", source(lightSource));
-      expect(dark).toHaveAttribute("src", source(darkSource));
+      await waitFor(() => expect(dark).toHaveAttribute("src", source(darkSource)));
       expect(light).toHaveClass("dark:hidden");
       expect(dark).toHaveClass("hidden", "dark:block");
     },
