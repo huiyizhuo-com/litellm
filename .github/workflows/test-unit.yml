@@ -1363,7 +1363,17 @@ jobs:
         if: needs.plan.outputs.release-base != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: uv run --no-sync python litellm/scripts/openapi_docs_gate.py --base "$(git rev-parse HEAD^1)"
+        run: |
+          base=$(git rev-parse HEAD^1)
+          if git grep -q '^import orjson$' "$base" -- litellm/proxy/common_utils/http_parsing_utils.py; then
+            compat=$(mktemp -d "$RUNNER_TEMP/openapi-base.XXXXXXXX")
+            git archive "$base" pyproject.toml uv.lock | tar -x -C "$compat"
+            uv export --directory "$compat" --frozen --no-default-groups --extra proxy --no-emit-project --no-annotate --no-header | sed -n '/^orjson==/,/[^\\]$/p' > "$compat/orjson.txt"
+            test -s "$compat/orjson.txt"
+            uv pip install --no-config --python .venv/bin/python --target "$compat/deps" --only-binary :all: --no-deps --require-hashes -r "$compat/orjson.txt"
+            export PYTHONPATH="$compat/deps${PYTHONPATH:+:$PYTHONPATH}"
+          fi
+          uv run --no-sync python litellm/scripts/openapi_docs_gate.py --base "$base"
 
       - name: Put the checked-out source on the venv's import path
         run: printf '%s\n' "$GITHUB_WORKSPACE" > "$(.venv/bin/python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/litellm-workspace.pth"
