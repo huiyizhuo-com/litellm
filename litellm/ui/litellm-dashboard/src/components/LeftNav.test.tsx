@@ -7,7 +7,7 @@ import { TerminologyProvider } from "@/contexts/TerminologyContext";
 import { PluginModeProvider } from "@/contexts/PluginModeContext";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { useCloseMobileSidebarOn } from "@/components/shared/MobileSidebar";
-import { BRAND_LOGO_PATH, BRAND_NAME } from "@/lib/brand";
+import { BRAND_LOGO_COMPACT_PATH, BRAND_LOGO_PATH, BRAND_NAME } from "@/lib/brand";
 import { uiHref } from "@/utils/uiHref";
 import LeftNav, { menuGroups, getBreadcrumb } from "./LeftNav";
 
@@ -47,6 +47,24 @@ vi.mock("../utils/roles", async (importOriginal) => {
 
 const navState = vi.hoisted(() => ({ pathname: "/ui/api-keys" }));
 const health = vi.hoisted(() => ({ version: undefined as string | undefined }));
+const controlPlane = vi.hoisted(() => ({
+  version: undefined as string | undefined,
+  selected: null as string | null,
+  scopes: ["fleet:read", "proxy:read"],
+}));
+
+vi.mock("@/contexts/ControlPlaneContext", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/contexts/ControlPlaneContext")>()),
+  useControlPlane: () =>
+    controlPlane.version
+      ? {
+          version: controlPlane.version,
+          selected: controlPlane.selected,
+          fleetPages: ["fleet-models"],
+          principal: { scopes: controlPlane.scopes },
+        }
+      : null,
+}));
 
 vi.mock("next/navigation", () => ({
   usePathname: () => navState.pathname,
@@ -123,6 +141,11 @@ vi.mock("@/contexts/ThemeContext", () => ({
 vi.mock("@/app/(dashboard)/hooks/healthReadiness/useHealthReadinessDetails", () => ({
   useHealthReadinessDetails: () => ({ data: health.version ? { litellm_version: health.version } : undefined }),
 }));
+const lensService = vi.hoisted(() => ({ connected: true }));
+vi.mock("@/components/lens/useLensService", () => ({
+  useLensService: () => ({ data: { connected: lensService.connected } }),
+}));
+
 vi.mock("@/app/(dashboard)/hooks/useLogout", () => ({
   useLogout: () => vi.fn(),
 }));
@@ -182,6 +205,9 @@ describe("Sidebar (leftnav)", () => {
     mockUseThemeImpl = unbrandedTheme;
     navState.pathname = "/ui/api-keys";
     health.version = undefined;
+    controlPlane.version = undefined;
+    controlPlane.selected = null;
+    controlPlane.scopes = ["fleet:read", "proxy:read"];
     uiConfig.data = { admin_ui_disabled: false, use_si_terminology: false };
     localStorage.removeItem("litellm_plugin_mode");
   });
@@ -218,6 +244,20 @@ describe("Sidebar (leftnav)", () => {
     expect(screen.getByRole("link", { name: "Budget groups" })).toHaveAttribute("href", "/ui/customers/settings");
     expect(getBreadcrumb("/ui/customers/settings")).toEqual({ section: "Customer Management", title: "Budget groups" });
     expect(screen.queryByRole("link", { name: "End users" })).not.toBeInTheDocument();
+  });
+
+  it.each(["/ui/app-groups/", "/app-groups"])("opens app groups in Customer Management at %s", (pathname) => {
+    localStorage.setItem("litellm_plugin_mode", "customer-portal");
+    navState.pathname = pathname;
+    renderWithProviders(
+      <PluginModeProvider>
+        <Sidebar {...defaultProps} />
+      </PluginModeProvider>,
+    );
+    expect(screen.getByRole("link", { name: "App groups" })).toHaveAttribute("href", "/ui/app-groups");
+    expect(screen.getByRole("link", { name: "App groups" })).toHaveAttribute("data-active");
+    expect(screen.getByRole("link", { name: "Applications" })).not.toHaveAttribute("data-active", "true");
+    expect(getBreadcrumb(pathname)).toEqual({ section: "Customer Management", title: "App groups" });
   });
 
   it("pairs the logo with a dark-mode variant that swaps on the dark class", () => {
@@ -332,6 +372,23 @@ describe("Sidebar (leftnav)", () => {
     expect(dark).toHaveAttribute("src", "https://cdn.example.com/logo.png");
   });
 
+  it.each([
+    { collapsed: true, asset: BRAND_LOGO_COMPACT_PATH },
+    { collapsed: false, asset: BRAND_LOGO_PATH },
+  ])("keeps the brand visible when the gateway image is unavailable (collapsed=$collapsed)", ({ collapsed, asset }) => {
+    renderWithProviders(<Sidebar {...defaultProps} collapsed={collapsed} />);
+    const { light, dark } = collapsedLogos();
+    fireEvent.error(light);
+    fireEvent.error(dark);
+    expect(light).toHaveAttribute("src", uiHref(asset));
+    expect(dark).toHaveAttribute("src", uiHref(asset));
+    fireEvent.error(light);
+    fireEvent.error(dark);
+    expect(screen.getByRole("link", { name: /litellm home/i })).toHaveTextContent(
+      collapsed ? BRAND_NAME[0] : BRAND_NAME,
+    );
+  });
+
   it("renders all top-level (non-nested) tabs for admin", () => {
     renderWithProviders(<Sidebar {...defaultProps} />);
 
@@ -339,7 +396,7 @@ describe("Sidebar (leftnav)", () => {
       "Home",
       "Virtual Keys",
       "Playground",
-      "Models + Endpoints",
+      "Model Management",
       "Agentic",
       "MCP Servers",
       "Guardrails",
@@ -395,6 +452,17 @@ describe("Sidebar (leftnav)", () => {
     expect(placementsOf("router-settings")).toEqual(["SETTINGS > settings"]);
   });
 
+  it("keeps Lens Settings under Settings for admins, next to Lens for internal users, and Lens opening Lens", () => {
+    expect(placementsOf("lens-settings")).toEqual(["OBSERVABILITY", "SETTINGS > settings"]);
+    expect(placementsOf("lens")).toEqual(["OBSERVABILITY"]);
+  });
+
+  it("lists Lens Spend Insights directly after Usage", () => {
+    const observability = menuGroups.find(({ groupLabel }) => groupLabel === "OBSERVABILITY")!.items;
+    const pages = observability.map(({ page }) => page);
+    expect(pages[pages.indexOf("new_usage") + 1]).toBe("lens");
+  });
+
   it("has no duplicate keys among all menu items and their children", () => {
     // React keys must be unique across the whole nav config, otherwise the
     // active-item highlight and group expansion collide.
@@ -430,7 +498,8 @@ describe("Sidebar (leftnav)", () => {
         </PluginModeProvider>,
       );
       expect(screen.queryByRole("link", { name: "Customer organizations" })).not.toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Apps" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Applications" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "App groups" })).not.toBeInTheDocument();
       expect(screen.queryByRole("link", { name: "Settings" })).not.toBeInTheDocument();
     });
 
@@ -440,10 +509,10 @@ describe("Sidebar (leftnav)", () => {
       expect(screen.queryByText("Playground")).not.toBeInTheDocument();
     });
 
-    it("shows Models + Endpoints to Admin Viewer (read-only)", () => {
+    it("shows Model Management to Admin Viewer (read-only)", () => {
       mockUseAuthorized.mockReturnValue(adminViewerAuth);
       renderWithProviders(<Sidebar {...defaultProps} />);
-      expect(screen.getByText("Models + Endpoints")).toBeInTheDocument();
+      expect(screen.getByText("Model Management")).toBeInTheDocument();
     });
 
     it("shows Agents (under Agentic) to Admin Viewer (read-only)", async () => {
@@ -609,8 +678,36 @@ describe("Sidebar (leftnav)", () => {
 
       expect(screen.queryByText("Guardrails Monitor")).not.toBeInTheDocument();
       expect(screen.getByText("Usage")).toBeInTheDocument();
-      expect(screen.getByRole("link", { name: "Lens Beta" })).toHaveAttribute("href", "/ui/lens");
+      expect(screen.getByRole("link", { name: "Lens Spend Insights" })).toHaveAttribute("href", "/ui/lens");
       expect(screen.getByText("Cost Optimization")).toBeInTheDocument();
+    });
+
+    it("gives an internal user one highlighted Lens Settings link while admins keep theirs under Settings", () => {
+      navState.pathname = "/ui/lens-settings";
+      mockUseAuthorized.mockReturnValue(authFor("internal"));
+      const { unmount } = renderWithProviders(<Sidebar {...defaultProps} />);
+      const personal = screen.getByRole("link", { name: "Lens Settings" });
+      expect(personal).toHaveAttribute("href", "/ui/lens-settings");
+      expect(personal).toHaveAttribute("data-active");
+      unmount();
+
+      mockUseAuthorized.mockReturnValue(authFor("admin"));
+      renderWithProviders(<Sidebar {...defaultProps} />);
+      const admin = screen.getByRole("link", { name: "Lens Settings" });
+      expect(admin).toHaveAttribute("href", "/ui/lens-settings");
+      expect(admin).toHaveAttribute("data-active");
+    });
+
+    it("hides the personal Lens Settings link from an internal user while Lens is not connected", () => {
+      lensService.connected = false;
+      mockUseAuthorized.mockReturnValue(authFor("internal"));
+      try {
+        renderWithProviders(<Sidebar {...defaultProps} />);
+        expect(screen.getByRole("link", { name: "Lens Spend Insights" })).toBeVisible();
+        expect(screen.queryByRole("link", { name: "Lens Settings" })).not.toBeInTheDocument();
+      } finally {
+        lensService.connected = true;
+      }
     });
 
     it("shows Guardrails Monitor to admins", () => {
@@ -735,6 +832,43 @@ describe("Sidebar (leftnav)", () => {
     expect(screen.getByRole("link", { name: "Virtual Keys" })).not.toHaveAttribute("data-active");
   });
 
+  it("exposes the full enterprise version on its release notes link", () => {
+    health.version = "1.108.23+enterprise.12";
+    renderWithProviders(<Sidebar {...defaultProps} />);
+
+    const releaseNotes = screen.getByRole("link", { name: "v1.108.23+enterprise.12" });
+    expect(releaseNotes).toHaveAttribute("title", "v1.108.23+enterprise.12");
+    expect(releaseNotes).toHaveAttribute("href", "https://docs.litellm.ai/release_notes");
+  });
+
+  it("opens Suppliers on the selected dataplane for a proxy reader", () => {
+    controlPlane.version = "1.2.3";
+    controlPlane.selected = "west";
+    controlPlane.scopes = ["proxy:read"];
+    renderWithProviders(<Sidebar {...defaultProps} />);
+
+    expect(screen.getByRole("link", { name: "Suppliers" })).toHaveAttribute("href", "/ui/suppliers?dataplane=west");
+  });
+
+  it("hides Suppliers without proxy read access even when a dataplane is selected", () => {
+    controlPlane.version = "1.2.3";
+    controlPlane.selected = "west";
+    controlPlane.scopes = ["proxy:write"];
+    renderWithProviders(<Sidebar {...defaultProps} />);
+
+    expect(screen.queryByRole("link", { name: "Suppliers" })).not.toBeInTheDocument();
+  });
+
+  it("highlights the common Models entry for the fleet route and shows the discovery version", () => {
+    navState.pathname = "/ui/control-plane/fleet-models";
+    controlPlane.version = "1.2.3";
+    renderWithProviders(<Sidebar {...defaultProps} />);
+
+    expect(screen.getByRole("link", { name: "Models" })).toHaveAttribute("data-active");
+    expect(screen.queryByRole("link", { name: "Suppliers" })).not.toBeInTheDocument();
+    expect(screen.queryByText("Home", { exact: true })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "v1.2.3" })).toBeVisible();
+  });
   it("closes the mobile drawer after following any link in it, including the page already open", async () => {
     vi.stubGlobal("innerWidth", 390);
     navState.pathname = "/ui/api-keys";
@@ -797,13 +931,39 @@ describe("Sidebar (leftnav)", () => {
     expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute("data-active");
   });
 
-  it.each(["/ui/lens", "/ui/lens/"])("shows only the workspace switcher, no gateway pages, at %s", (pathname) => {
-    navState.pathname = pathname;
+  it.each(["?section=traces", "?tab=traces"])(
+    "shows only the Lens workspace nav, no gateway pages, in old mode at %s",
+    (search) => {
+      navState.pathname = "/ui/lens/";
+      renderWithProviders(<Sidebar {...defaultProps} />, { searchParams: search });
+      expect(screen.getByRole("button", { name: "Switch workspace, current: Lens" })).toBeVisible();
+      expect(screen.queryByRole("link", { name: "Virtual Keys" })).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Logs" })).not.toBeInTheDocument();
+      expect(screen.queryByText("AI Gateway")).not.toBeInTheDocument();
+    },
+  );
+
+  it("shows the Lens workspace nav on a plain visit once old mode is remembered", () => {
+    window.localStorage.setItem("litellm-lens-view", JSON.stringify("traces"));
+    navState.pathname = "/ui/lens/";
     renderWithProviders(<Sidebar {...defaultProps} />);
-    expect(screen.getByRole("button", { name: "Switch workspace, current: Lens" })).toBeVisible();
-    expect(screen.queryByRole("link", { name: "Virtual Keys" })).not.toBeInTheDocument();
     expect(screen.queryByRole("link", { name: "Logs" })).not.toBeInTheDocument();
-    expect(screen.queryByText("AI Gateway")).not.toBeInTheDocument();
+    window.localStorage.removeItem("litellm-lens-view");
+  });
+
+  it("sends a Spend Insights click from another page to the Lens landing, not a deep link", () => {
+    navState.pathname = "/ui/usage/";
+    renderWithProviders(<Sidebar {...defaultProps} />);
+    const link = screen.getByRole("link", { name: "Lens Spend Insights" });
+    expect(link).toHaveAttribute("href", "/ui/lens");
+    expect(link).not.toHaveAttribute("data-active");
+  });
+
+  it("keeps the gateway nav with Spend Insights active on the Lens landing page", () => {
+    navState.pathname = "/ui/lens/";
+    renderWithProviders(<Sidebar {...defaultProps} />);
+    expect(screen.getByRole("link", { name: "Lens Spend Insights" })).toHaveAttribute("data-active");
+    expect(screen.getByRole("link", { name: "Logs" })).toBeVisible();
   });
 
   it("expands the parent group of the current nested route and marks the child active", () => {
@@ -823,7 +983,7 @@ describe("Sidebar (leftnav)", () => {
       expect(screen.getByRole("link", { name: label })).toHaveAttribute("href", href);
     expectHref("Virtual Keys", "/ui/api-keys");
     expectHref("Playground", "/ui/playground");
-    expectHref("Models + Endpoints", "/ui/models-and-endpoints");
+    expectHref("Model Management", "/ui/models-and-endpoints");
     expectHref("Usage", "/ui/usage");
     expectHref("Alerts", "/ui/alerts");
   });
@@ -918,7 +1078,7 @@ describe("getBreadcrumb", () => {
   });
 
   it("resolves routes whose segment differs from the sidebar page id", () => {
-    expect(getBreadcrumb("/ui/models-and-endpoints")).toEqual({ section: "AI Gateway", title: "Models + Endpoints" });
+    expect(getBreadcrumb("/ui/models-and-endpoints")).toEqual({ section: "AI Gateway", title: "Model Management" });
     expect(getBreadcrumb("/ui/usage")).toEqual({ section: "Observability", title: "Usage" });
   });
 
@@ -932,6 +1092,11 @@ describe("getBreadcrumb", () => {
 
   it("resolves router-settings under the Settings section", () => {
     expect(getBreadcrumb("/ui/router-settings")).toEqual({ section: "Settings", title: "Router Settings" });
+  });
+
+  it("resolves the Lens settings page under Settings and Spend Insights under Observability", () => {
+    expect(getBreadcrumb("/ui/lens-settings")).toMatchObject({ title: "Lens Settings" });
+    expect(getBreadcrumb("/ui/lens")).toMatchObject({ title: "Lens" });
   });
 
   it("falls back to a prettified title with no section for unknown routes", () => {

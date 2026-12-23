@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { configure, fireEvent, screen, waitFor } from "@testing-library/react";
 import { jsonResponse, renderWithProviders, testQueryClient } from "../../../tests/test-utils";
+import { registerControlPlaneProxy } from "@/lib/http/controlPlaneProxy";
 import { SupplierPortal } from "./SupplierPortal";
 import type { SupplierApplication, SupplierLedgerEntry, SupplierOverview } from "./types";
 
@@ -132,7 +133,7 @@ function renderPortal(userRole = "Internal User", isViewOnly = false) {
 }
 
 async function openAdminApplication(isViewOnly = false) {
-  renderPortal("Admin", isViewOnly);
+  renderPortal(isViewOnly ? "Admin Viewer" : "Admin", isViewOnly);
   fireEvent.click(await screen.findByRole("button", { name: /Example supplier/ }));
   await screen.findByText("Supplier details");
 }
@@ -238,6 +239,37 @@ describe("administrator review", () => {
 });
 
 describe("wholesale accounting controls", () => {
+  it.each([true, false])("only reads admin routes through the selected dataplane (read-only: %s)", async (readOnly) => {
+    application = { ...initialApplication, status: "approved" };
+    const session = {
+      prefix: "/control",
+      dataplane: "west",
+      token: "test-session",
+      canRead: true,
+      canWrite: !readOnly,
+      expire: vi.fn(),
+    };
+    const unregister = registerControlPlaneProxy(session);
+    const prefix = "/control/dataplanes/west/proxy/supplier/admin";
+    const fetch = vi.fn(async (input: RequestInfo | URL) => {
+      const path = new URL(input instanceof Request ? input.url : String(input), "http://localhost").pathname;
+      if (path === prefix + "/applications") return jsonResponse(page([initialApplication]));
+      if (path === prefix + "/suppliers/supplier-1") return jsonResponse(overview());
+      if (path === prefix + "/ledger") return jsonResponse(page([pendingEntry]));
+      if (path === prefix + "/settlements") return jsonResponse(page([]));
+      unexpected(path);
+      return jsonResponse({}, 403);
+    });
+    vi.stubGlobal("fetch", fetch);
+    try {
+      await openAdminApplication(readOnly);
+      expect(await screen.findByText("No manual settlements have been recorded.")).toBeInTheDocument();
+      expect(await screen.findByText("deployment-1")).toBeInTheDocument();
+    } finally {
+      unregister();
+    }
+  });
+
   it("sends only the selected unpaid entries for a manual payment", async () => {
     application = { ...initialApplication, status: "approved" };
     ledger = [pendingEntry, { ...pendingEntry, id: "entry-paid", settlement_id: "earlier-settlement" }];

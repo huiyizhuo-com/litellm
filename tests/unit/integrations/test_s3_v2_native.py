@@ -297,6 +297,7 @@ LIVE_BODY_FIELDS: Final = (
 LIVE_RESPONSE_FIELDS: Final = ("id", "created")
 LIVE_HEADERS: Final = ("content-md5", "x-amz-content-sha256", "content-disposition")
 LIVE_KEY: Final = re.compile(r"\d{4}-\d\d-\d\d/time-\d\d-\d\d-\d\d-\d{6}_[^/]+\.json$")
+LIVE_METADATA_FIELDS: Final = ("supplier_usage",)
 TRACEBACK_FRAME: Final = re.compile(r'^  File "(?P<path>[^"]+)", line \d+, in (?P<function>.+)$')
 ENVIRONMENT_ROOTS: Final = (
     (re.compile(r"^.*/litellm/"), "litellm/"),
@@ -332,7 +333,16 @@ def _with_portable_traceback(body: object) -> object:
 def _with_portable_put(put: object) -> object:
     if not isinstance(put, dict):
         return put
-    return {**put, "body_json": _with_portable_traceback(put.get("body_json"))}
+    body: Final = put.get("body_json")
+    if not isinstance(body, dict):
+        return put
+    metadata: Final = body.get("metadata")
+    portable_body: Final = (
+        {**body, "metadata": {**metadata, "supplier_usage": "<live>"}}
+        if isinstance(metadata, dict)
+        else body
+    )
+    return {**put, "body_json": _with_portable_traceback(portable_body)}
 
 
 def _live_record(request: Received) -> dict[str, object]:
@@ -346,6 +356,11 @@ def _live_record(request: Received) -> dict[str, object]:
         for name in LIVE_RESPONSE_FIELDS:
             if name in response:
                 response[name] = "<live>"
+    metadata: Final = body.get("metadata")
+    if isinstance(metadata, dict):
+        for name in LIVE_METADATA_FIELDS:
+            if name in metadata:
+                metadata[name] = "<live>"
     return {
         "path": LIVE_KEY.sub("<date>/time-<clock>_<id>.json", request.path),
         "headers": {name: "<live>" if name in LIVE_HEADERS else request.headers.get(name) for name in COMPARED_HEADERS},
@@ -704,7 +719,7 @@ async def test_a_payload_changed_before_the_flush_is_stored_as_it_is_at_the_flus
     stored: Final = json.loads(bucket.puts()[0].body)
     assert stored["metadata"]["late"] == "written after the event"
     assert stored["response_cost"] == 0.000123
-    assert logger.sink.stashed() == 0
+    assert logger.sink.held_count() == 0
 
 
 def test_both_loggers_need_a_running_event_loop(golden: Golden, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -1082,7 +1097,7 @@ async def test_a_sync_line_delivery_is_skipped_by_the_native_logger(
         SimpleNamespace(call=None, state=None),  # pyright: ignore[reportArgumentType]  # run_rust reads only call and state
     )
     assert logger.sink.queued_keys() == []
-    assert logger.sink.stashed() == 0
+    assert logger.sink.held_count() == 0
 
 
 @pytest.mark.asyncio
@@ -1234,8 +1249,8 @@ async def test_audit_events_flush_at_the_same_batch_size(
 async def test_both_loggers_keep_uploads_that_fail_in_transport(
     golden: Golden, bucket: FakeBucket, monkeypatch: pytest.MonkeyPatch, failure: str
 ) -> None:
-    monkeypatch.setattr(s3_v2, "S3_UPLOAD_ATTEMPT_TIMEOUT_SECONDS", 0.3)
     if failure == "timeout":
+        monkeypatch.setattr(s3_v2, "S3_UPLOAD_ATTEMPT_TIMEOUT_SECONDS", 0.3)
         bucket.delays.append(("_a\\.json", 1.0))
     else:
         bucket.failures.append(("_a\\.json", 0, ""))
@@ -1255,7 +1270,15 @@ async def test_both_loggers_keep_uploads_that_fail_in_transport(
     python_paths: Final = golden.expected("put-paths")
     assert isinstance(python_paths, list)
     assert [str(path).rsplit("_", 1)[-1] for path in python_paths].count("a.json") == attempts
-    assert [path.rsplit("_", 1)[-1] for path in _put_paths(bucket)].count("a.json") == attempts
+    assert (await _put_names_once_received(bucket, "a.json", attempts)).count("a.json") == attempts
+
+
+async def _put_names_once_received(bucket: FakeBucket, name: str, count: int) -> list[str]:
+    for _ in range(500):
+        if [path.rsplit("_", 1)[-1] for path in _put_paths(bucket)].count(name) >= count:
+            break
+        await asyncio.sleep(0.02)
+    return [path.rsplit("_", 1)[-1] for path in _put_paths(bucket)]
 
 
 _NO_METADATA: Final = object()
@@ -1289,7 +1312,7 @@ async def test_cold_storage_handles_odd_metadata_like_python(
     _assert_same_puts(golden, bucket, puts)
     assert golden.expected("failures") == rust_failures.call_count
     assert rust_failures.call_count == 1 - puts
-    assert logger.sink.stashed() == 0
+    assert logger.sink.held_count() == 0
 
 
 AWARE_START: Final = datetime(2026, 11, 13, 23, 30, 0, 5, tzinfo=timezone(timedelta(hours=5)))
@@ -1397,7 +1420,7 @@ async def test_a_payload_whose_alias_lookup_fails_is_counted_and_released(
     _assert_same_puts(golden, bucket, 0)
     assert golden.expected("failures") == rust_failures.call_count
     assert rust_failures.call_count == 1
-    assert logger.sink.stashed() == 0
+    assert logger.sink.held_count() == 0
 
 
 @pytest.mark.asyncio

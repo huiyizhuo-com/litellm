@@ -1,11 +1,15 @@
 "use client";
 
+import { skipToken, useQuery } from "@tanstack/react-query";
+import { createApiClient } from "@/lib/http/client";
+import { resolveThemeImages } from "@/contexts/ThemeContext";
 import { useLogin } from "@/app/(dashboard)/hooks/login/useLogin";
 import { useUIConfig } from "@/app/(dashboard)/hooks/uiConfig/useUIConfig";
 import LoadingScreen from "@/components/common_components/LoadingScreen";
 import {
   exchangeLoginCode,
   getProxyBaseUrl,
+  getServingProxyBaseUrl,
   getRuntimeBackendBaseUrl,
   switchToWorkerUrl,
 } from "@/components/networking";
@@ -33,6 +37,7 @@ import i18n from "@/i18n/i18n";
 import { uiHref } from "@/utils/uiHref";
 import { BRAND_DOMAIN, BRAND_LOGO_PATH, BRAND_SLOGAN } from "@/lib/brand";
 import { productNames } from "@/i18n/untranslated/productNames";
+import { cn } from "@/lib/cva.config";
 
 const loginSchema = z.object({
   username: z.string().min(1, { error: () => i18n.t("login.schema.usernameRequired") }),
@@ -41,11 +46,39 @@ const loginSchema = z.object({
 
 type LoginFormValues = z.infer<typeof loginSchema>;
 
-function LoginLogo() {
+function LoginLogoImage({ sources, dark }: { sources: string[]; dark: boolean }) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = sources.find((source) => !failed.includes(source)) ?? sources[sources.length - 1];
+  return (
+    <img
+      src={src}
+      alt={productNames.liteLLM}
+      onError={() => setFailed((urls) => (urls.includes(src) ? urls : [...urls, src]))}
+      className={cn("h-10 w-auto max-w-full object-contain", dark ? "hidden dark:block" : "dark:hidden")}
+    />
+  );
+}
+
+export function LoginLogo({ proxyBaseUrl }: { proxyBaseUrl?: string }) {
+  const bundled = uiHref(BRAND_LOGO_PATH);
+  const { data: images } = useQuery({
+    queryKey: ["login-theme", proxyBaseUrl],
+    retry: false,
+    queryFn:
+      proxyBaseUrl === undefined
+        ? skipToken
+        : async ({ signal }) => {
+            const client = createApiClient({ getBaseUrl: () => proxyBaseUrl });
+            const settings = await client.get<unknown>("/get/ui_theme_settings", { signal });
+            return resolveThemeImages(settings, proxyBaseUrl);
+          },
+  });
+  const light = images?.logoUrl ? [images.logoUrl, bundled] : [bundled];
+  const dark = images?.logoUrlDark ? [images.logoUrlDark, ...light] : light;
   return (
     <div className="flex justify-center">
-      <img src={uiHref(BRAND_LOGO_PATH)} alt={productNames.liteLLM} className="h-10 w-auto dark:hidden" />
-      <img src={uiHref(BRAND_LOGO_PATH)} alt={productNames.liteLLM} className="hidden h-10 w-auto dark:block" />
+      <LoginLogoImage sources={light} dark={false} />
+      <LoginLogoImage sources={dark} dark />
     </div>
   );
 }
@@ -210,7 +243,7 @@ function LoginPageContent() {
         <Card className="w-full max-w-lg shadow-md">
           <CardContent>
             <div className="flex w-full flex-col gap-4">
-              <LoginLogo />
+              <LoginLogo proxyBaseUrl={getServingProxyBaseUrl()} />
 
               <Alert variant="warning">
                 <TriangleAlert />
@@ -235,7 +268,7 @@ function LoginPageContent() {
         <CardContent>
           <TooltipProvider>
             <div className="flex w-full flex-col gap-4">
-              <LoginLogo />
+              <LoginLogo proxyBaseUrl={getServingProxyBaseUrl()} />
 
               <div className="text-center">
                 <h3 className="text-2xl font-semibold text-foreground">{t("login.form.title")}</h3>

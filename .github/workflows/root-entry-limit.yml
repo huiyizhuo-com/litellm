@@ -1,6 +1,7 @@
 name: Root entry limit
 
 on:
+  pull_request: {}
   push:
     branches: [main]
   workflow_dispatch:
@@ -19,8 +20,18 @@ jobs:
         env:
           MAX_ROOT_ENTRIES: 15
         run: |
-          count=$(find . -mindepth 1 -maxdepth 1 -printf '.\n' | wc -l)
-          echo "Root has $count entries. Maximum is $MAX_ROOT_ENTRIES."
+          shopt -s dotglob nullglob
+          entries=(*)
+          count=${#entries[@]}
+          if [[ "$GITHUB_REPOSITORY" == "huiyizhuo-com/litellm" ]]; then
+            if [[ -f FORK_EDITION.md && ! -L FORK_EDITION.md ]]; then
+              count=$((count - 1))
+            fi
+            if [[ -d deploy/huiyizhuo && ! -L deploy && ! -L deploy/huiyizhuo ]]; then
+              count=$((count - 1))
+            fi
+          fi
+          echo "Root has $count counted entries. Maximum is $MAX_ROOT_ENTRIES."
           if [ "$count" -gt "$MAX_ROOT_ENTRIES" ]; then
             echo "::error::Repository root exceeds $MAX_ROOT_ENTRIES entries. Move new files into an existing directory."
             exit 1

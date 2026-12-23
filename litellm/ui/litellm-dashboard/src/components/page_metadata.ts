@@ -8,6 +8,7 @@ import type { ParseKeys } from "i18next";
 // Page descriptions for UI Settings configuration
 export const pageDescriptions: Record<string, ParseKeys> = {
   home: "shell.pageDescriptions.home",
+  suppliers: "suppliers.landingDescription",
   "api-keys": "shell.pageDescriptions.apiKeys",
   "llm-playground": "shell.pageDescriptions.llmPlayground",
   models: "shell.pageDescriptions.models",
@@ -16,6 +17,7 @@ export const pageDescriptions: Record<string, ParseKeys> = {
   workflows: "shell.pageDescriptions.workflows",
   "mcp-servers": "shell.pageDescriptions.mcpServers",
   memory: "shell.pageDescriptions.memory",
+  artifacts: "shell.pageDescriptions.artifacts",
   guardrails: "shell.pageDescriptions.guardrails",
   policies: "shell.pageDescriptions.policies",
   "search-tools": "shell.pageDescriptions.searchTools",
@@ -26,6 +28,7 @@ export const pageDescriptions: Record<string, ParseKeys> = {
   "cost-optimization": "shell.pageDescriptions.costOptimization",
   logs: "shell.pageDescriptions.logs",
   lens: "shell.pageDescriptions.lens",
+  "lens-settings": "shell.pageDescriptions.lensSettings",
   "guardrails-monitor": "shell.pageDescriptions.guardrailsMonitor",
   users: "shell.pageDescriptions.users",
   teams: "shell.pageDescriptions.teams",
