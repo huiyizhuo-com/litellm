@@ -1,7 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import LoginPage from "./LoginPage";
+import { BRAND_NAME, BRAND_LOGO_PATH } from "@/lib/brand";
+import { uiHref } from "@/utils/uiHref";
+import LoginPage, { LoginLogo } from "./LoginPage";
 
 const mockPush = vi.fn();
 const mockReplace = vi.fn();
@@ -34,6 +36,7 @@ vi.mock("@/components/networking", async (importOriginal) => {
   return {
     ...actual,
     getProxyBaseUrl: vi.fn().mockReturnValue("http://localhost:4000"),
+    getServingProxyBaseUrl: vi.fn().mockReturnValue("http://localhost:4000"),
     exchangeLoginCode: vi.fn(),
   };
 });
@@ -60,7 +63,7 @@ vi.mock("@/hooks/useWorker", () => ({
 import { useUIConfig } from "@/app/(dashboard)/hooks/uiConfig/useUIConfig";
 import { getCookieFromDocument } from "@/utils/cookieUtils";
 import { isJwtExpired } from "@/utils/jwtUtils";
-import { exchangeLoginCode } from "@/components/networking";
+import { exchangeLoginCode, getProxyBaseUrl } from "@/components/networking";
 
 const createQueryClient = () =>
   new QueryClient({
@@ -77,6 +80,11 @@ describe("LoginPage", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ values: {}, logo_url_via_proxy: true, logo_url_dark_via_proxy: true })),
+    );
+    vi.mocked(getProxyBaseUrl).mockReturnValue("http://localhost:4000");
     mockPush.mockClear();
     mockReplace.mockClear();
     mockMutate.mockReset();
@@ -88,6 +96,7 @@ describe("LoginPage", () => {
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     Object.defineProperty(window, "location", { value: originalLocation, writable: true });
     document.cookie = "litellm_return_url=; Max-Age=0; Path=/";
   });
@@ -260,6 +269,86 @@ describe("LoginPage", () => {
 
     expect(mockPush).not.toHaveBeenCalled();
     expect(mockReplace).not.toHaveBeenCalled();
+  });
+
+  it("uses the bundled brand without requesting a gateway logo on the control plane", () => {
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <LoginLogo />
+      </QueryClientProvider>,
+    );
+
+    const [lightLogo, darkLogo] = screen.getAllByAltText(BRAND_NAME);
+    expect(lightLogo).toHaveAttribute("src", uiHref(BRAND_LOGO_PATH));
+    expect(darkLogo).toHaveAttribute("src", uiHref(BRAND_LOGO_PATH));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it("loads the logo from the proxy so a custom UI_LOGO_PATH logo is shown", async () => {
+    (useUIConfig as ReturnType<typeof vi.fn>).mockReturnValue({
+      data: { auto_redirect_to_sso: false, server_root_path: "/", proxy_base_url: null, sso_configured: false },
+      isLoading: false,
+    });
+    (getCookieFromDocument as ReturnType<typeof vi.fn>).mockReturnValue(null);
+
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <LoginPage />
+      </QueryClientProvider>,
+    );
+
+    const [lightLogo, darkLogo] = await screen.findAllByAltText(BRAND_NAME);
+    await waitFor(() => expect(lightLogo).toHaveAttribute("src", "http://localhost:4000/get_image"));
+    expect(darkLogo).toHaveAttribute("src", "http://localhost:4000/get_image?theme=dark");
+  });
+
+  it("loads the logo from the proxy that served the page, even when a worker is selected", async () => {
+    (useUIConfig as ReturnType<typeof vi.fn>).mockReturnValue({
+      data: {
+        auto_redirect_to_sso: false,
+        server_root_path: "/",
+        proxy_base_url: null,
+        sso_configured: false,
+        is_control_plane: true,
+      },
+      isLoading: false,
+    });
+    (getCookieFromDocument as ReturnType<typeof vi.fn>).mockReturnValue(null);
+    vi.mocked(getProxyBaseUrl).mockReturnValue("http://worker.example:4000");
+
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <LoginPage />
+      </QueryClientProvider>,
+    );
+
+    const [lightLogo, darkLogo] = await screen.findAllByAltText(BRAND_NAME);
+    await waitFor(() => expect(lightLogo).toHaveAttribute("src", "http://localhost:4000/get_image"));
+    expect(darkLogo).toHaveAttribute("src", "http://localhost:4000/get_image?theme=dark");
+  });
+
+  it("falls back to the bundled logo when the proxy logo fails to load", async () => {
+    (useUIConfig as ReturnType<typeof vi.fn>).mockReturnValue({
+      data: { auto_redirect_to_sso: false, server_root_path: "/", proxy_base_url: null, sso_configured: false },
+      isLoading: false,
+    });
+    (getCookieFromDocument as ReturnType<typeof vi.fn>).mockReturnValue(null);
+
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <LoginPage />
+      </QueryClientProvider>,
+    );
+
+    const [lightLogo, darkLogo] = await screen.findAllByAltText(BRAND_NAME);
+    await waitFor(() => expect(darkLogo).toHaveAttribute("src", "http://localhost:4000/get_image?theme=dark"));
+    fireEvent.error(lightLogo);
+    fireEvent.error(darkLogo);
+    expect(darkLogo).toHaveAttribute("src", "http://localhost:4000/get_image");
+    fireEvent.error(darkLogo);
+
+    expect(lightLogo).toHaveAttribute("src", uiHref(BRAND_LOGO_PATH));
+    expect(darkLogo).toHaveAttribute("src", uiHref(BRAND_LOGO_PATH));
   });
 
   it("should show Login with SSO button when sso_configured is true", async () => {

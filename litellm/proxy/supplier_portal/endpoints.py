@@ -9,6 +9,7 @@ from litellm.litellm_core_utils.get_llm_provider_logic import get_llm_provider
 from litellm.proxy._types import LitellmUserRoles, UserAPIKeyAuth
 from litellm.proxy.auth.user_api_key_auth import user_api_key_auth
 from litellm.proxy.list_api.common import reject_unknown_query_params
+from litellm.proxy.route_metadata import RouteCategory, route_category
 from litellm.proxy.spend_tracking.spend_logs_ledger_setting import spend_logs_ledger_enabled
 from litellm.proxy.supplier_portal.models import (
     AdjustmentInput,
@@ -157,6 +158,7 @@ router: Final = APIRouter(
 
 @router.post(
     "/applications",
+    openapi_extra=route_category(RouteCategory.CALLER_KEY),
     response_model=Application,
     description="Submit or resubmit the authenticated user's supplier application.",
 )
@@ -166,6 +168,7 @@ async def submit_application(data: ApplicationInput, actor: SupplierWriter, stor
 
 @router.get(
     "/me",
+    openapi_extra=route_category(RouteCategory.CALLER_KEY),
     response_model=SupplierOverview | None,
     description="Read the authenticated supplier's application and earnings, or null before applying.",
 )
@@ -175,6 +178,7 @@ async def supplier_me(actor: SupplierActor, store: Store) -> SupplierOverview | 
 
 @router.get(
     "/ledger",
+    openapi_extra=route_category(RouteCategory.CALLER_KEY),
     response_model=LedgerPage,
     description="List only the authenticated supplier's ledger entries.",
 )
@@ -190,6 +194,7 @@ async def supplier_ledger(
 
 @router.get(
     "/settlements",
+    openapi_extra=route_category(RouteCategory.CALLER_KEY),
     response_model=SettlementPage,
     description="List only the authenticated supplier's manual settlement records.",
 )

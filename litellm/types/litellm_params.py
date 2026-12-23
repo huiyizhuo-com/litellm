@@ -59,6 +59,7 @@ TRUSTED_CALLBACK_VARS_FIELD: Final = "litellm_trusted_callback_vars"
 ADDRESSED_RESPONSE_ID_FIELD: Final = "_litellm_addressed_response_id"
 ADDRESSED_COMPARISON_RESPONSE_ID_FIELD: Final = "_litellm_addressed_comparison_response_id"
 STREAM_USAGE_INJECTED_FIELD: Final = "_litellm_stream_usage_injected"
+STREAM_USAGE_STRIPPED_FIELD: Final = "_litellm_strip_stream_usage"
 PROMPT_MANAGEMENT_APPLIED_FIELD: Final = "_litellm_prompt_management_applied"
 
 
@@ -115,6 +116,8 @@ class ProviderConnection:
     request_timeout: float | None = None
     force_timeout: float | None = None
     stream_timeout: float | str | None = None
+    stream_ttft_timeout: float | str | None = None
+    keepalive_timeout: float | None = None
     timeout_by_service_tier: Mapping[str, float] | None = None
     stream_timeout_by_service_tier: Mapping[str, float] | None = None
     max_retries: int | None = None
@@ -129,6 +132,7 @@ class ProviderConnection:
     configurable_clientside_auth_params: "Sequence[str | ConfigurableClientsideParamsCustomAuth] | None" = None
     use_xai_oauth: bool | None = None
     chatgpt_auth_file: str | None = None
+    anthropic_auth_type: str | None = None
     github_copilot_auth_type: str | None = None
     github_copilot_host: str | None = None
     github_copilot_app_id: str | int | None = None
@@ -238,7 +242,9 @@ class DeploymentOptions:
     rpd: int | None = None
     tpd: int | None = None
     daily_reset_time: str | None = None
+    tpm_counts_cached_tokens: bool | None = None
     kubernetes_pod_discovery: bool | None = None
+    check_provider_endpoint: bool | None = None
     default_api_key_rpm_limit: int | None = None
     default_api_key_tpm_limit: int | None = None
     max_parallel_requests: int | None = None
@@ -271,6 +277,7 @@ class SpecializedRouterOptions:
 class CachingOptions:
     caching: bool | None = None
     cache: "DynamicCacheControl | None" = None
+    allowed_response_cache_overrides: Sequence[str] | None = None
     ttl: float | None = None
     enable_prompt_caching: bool | None = None
     caching_groups: Sequence[Sequence[str]] | None = None
@@ -416,7 +423,9 @@ class McpHandlerState:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AgenticLoopState:
-    headroom_context: "HeadroomRequestContext | None" = field(default=None, metadata=wire("_headroom_request_context"))
+    headroom_context: "tuple[HeadroomRequestContext, ...] | None" = field(
+        default=None, metadata=wire("_headroom_request_context")
+    )
     depth: int | None = field(default=None, metadata=wire("_agentic_loop_depth"))
     fingerprints: Sequence[str] | None = field(default=None, metadata=wire("_agentic_loop_fingerprints"))
     api_surface: Literal["chat_completions", "responses"] | None = field(
@@ -473,9 +482,10 @@ class ProxyRequestState:
     addressed_comparison_response_id: str | None = field(
         default=None, metadata=wire(ADDRESSED_COMPARISON_RESPONSE_ID_FIELD)
     )
-    strip_stream_usage: bool | None = field(default=None, metadata=wire("_litellm_strip_stream_usage"))
+    strip_stream_usage: bool | None = field(default=None, metadata=wire(STREAM_USAGE_STRIPPED_FIELD))
     stream_usage_injected: bool | None = field(default=None, metadata=wire(STREAM_USAGE_INJECTED_FIELD))
     client_side_timeout: bool | None = None
+    client_side_stream_ttft_timeout: bool | None = None
     model_file_id_mapping: Mapping[str, Mapping[str, str]] | None = None
 
 

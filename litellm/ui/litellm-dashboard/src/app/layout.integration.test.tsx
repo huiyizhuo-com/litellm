@@ -2,7 +2,7 @@ import { act, cleanup, render, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import RootLayout from "./layout";
 
 const { passthrough } = vi.hoisted(() => ({
@@ -17,6 +17,13 @@ vi.mock("@/contexts/ReactQueryProvider", () => ({ default: passthrough }));
 vi.mock("@/contexts/HotkeysProvider", () => ({ default: passthrough }));
 vi.mock("@/contexts/TerminologyContext", () => ({ TerminologyProvider: passthrough }));
 vi.mock("@/components/ui/sonner", () => ({ Toaster: () => null }));
+
+beforeEach(() => {
+  vi.stubGlobal("fetch", async (input: RequestInfo | URL) => {
+    if (input !== "/litellm/.well-known/litellm-ui-config") throw new Error(`Unexpected request: ${input}`);
+    return new Response(null, { status: 404 });
+  });
+});
 
 afterEach(() => {
   cleanup();
@@ -58,7 +65,7 @@ describe("root layout theme", () => {
     { systemDark: true, saved: "light", expected: "light" },
     { systemDark: false, saved: "dark", expected: "dark" },
     { systemDark: true, saved: "system", expected: "dark" },
-  ])("uses $expected when systemDark=$systemDark and saved=$saved", ({ systemDark, saved, expected }) => {
+  ])("uses $expected when systemDark=$systemDark and saved=$saved", async ({ systemDark, saved, expected }) => {
     localStorage.clear();
     if (saved) localStorage.setItem("theme", saved);
     vi.stubGlobal(
@@ -82,6 +89,7 @@ describe("root layout theme", () => {
       { container: document },
     );
 
+    expect(await within(document.body).findByText("Login or dashboard")).toBeInTheDocument();
     expect(document.documentElement).toHaveClass(expected);
     expect(localStorage.getItem("theme")).toBe(saved);
   });
