@@ -46,7 +46,7 @@ describe("MCPConnect with LITELLM_UI_API_DOC_BASE_URL", () => {
       );
       expect(within(activePanel()).getByText("https://docs.example.com/mcp")).toBeInTheDocument();
 
-      await user.click(screen.getByRole("tab", { name: "LiteLLM Proxy" }));
+      await user.click(screen.getByRole("tab", { name: productNames.liteLLMProxy }));
       expect(within(activePanel()).getByText("https://docs.example.com/mcp")).toBeInTheDocument();
       expect(snippetLines(/curl --location/)).toContain("curl --location 'https://docs.example.com/v1/responses' \\");
 
@@ -69,7 +69,7 @@ describe("MCPConnect with LITELLM_UI_API_DOC_BASE_URL", () => {
     await waitFor(() =>
       expect(snippetLines(/"server_url":/)).toContain('"server_url": "https://docs.example.com/it%27s/mcp",'),
     );
-    await user.click(screen.getByRole("tab", { name: "LiteLLM Proxy" }));
+    await user.click(screen.getByRole("tab", { name: productNames.liteLLMProxy }));
     expect(snippetLines(/curl --location/)).toContain(
       "curl --location 'https://docs.example.com/it%27s/v1/responses' \\",
     );
@@ -86,7 +86,7 @@ describe("MCPConnect with LITELLM_UI_API_DOC_BASE_URL", () => {
       await waitFor(() => expect(getProxyUISettings).toHaveBeenCalledWith(`token for ${docBaseUrl}`));
       await act(async () => {});
       expect(snippetLines(/"server_url":/)).toContain('"server_url": "https://backend.example.com/mcp",');
-      await user.click(screen.getByRole("tab", { name: "LiteLLM Proxy" }));
+      await user.click(screen.getByRole("tab", { name: productNames.liteLLMProxy }));
       expect(snippetLines(/curl --location/)).toContain(
         "curl --location 'https://gateway.example.com/v1/responses' \\",
       );
@@ -104,7 +104,7 @@ describe("MCPConnect with LITELLM_UI_API_DOC_BASE_URL", () => {
     await waitFor(() =>
       expect(snippetLines(/"server_url":/)).toContain('"server_url": "http://internal.example.com/mcp",'),
     );
-    await user.click(screen.getByRole("tab", { name: "LiteLLM Proxy" }));
+    await user.click(screen.getByRole("tab", { name: productNames.liteLLMProxy }));
     expect(snippetLines(/curl --location/)).toContain("curl --location 'http://internal.example.com/v1/responses' \\");
   });
 
@@ -120,7 +120,7 @@ describe("MCPConnect with LITELLM_UI_API_DOC_BASE_URL", () => {
 
   it.each([
     ["OpenAI API", '"server_url": "https://docs.example.com/mcp",'],
-    ["LiteLLM Proxy", "curl --location 'https://docs.example.com/v1/responses' \\"],
+    [productNames.liteLLMProxy, "curl --location 'https://docs.example.com/v1/responses' \\"],
     ["Cursor", '"url": "https://docs.example.com/mcp",'],
   ])("keeps the %s server filter on when settings arrive late", async (tab, urlLine) => {
     const settings = Promise.withResolvers<ReturnType<typeof uiSettings>>();
@@ -174,7 +174,7 @@ describe("MCPConnect (tab mount contract)", () => {
 
 describe("MCPConnect client tab URL state", () => {
   it.each([
-    ["litellm", "LiteLLM Proxy"],
+    ["litellm", productNames.liteLLMProxy],
     ["cursor", "Cursor"],
     ["http", "Streamable HTTP"],
   ])("opens the %s client tab named in the URL", (value, name) => {
@@ -187,11 +187,11 @@ describe("MCPConnect client tab URL state", () => {
     const onUrlUpdate = vi.fn<OnUrlUpdateFunction>();
     renderWithProviders(<MCPConnect accessToken={null} />, { searchParams: "?tab=connect", onUrlUpdate });
 
-    await userEvent.click(screen.getByRole("tab", { name: "LiteLLM Proxy" }));
+    await userEvent.click(screen.getByRole("tab", { name: productNames.liteLLMProxy }));
 
     expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("connect_client")).toBe("litellm");
     expect(onUrlUpdate.mock.calls.at(-1)?.[0].searchParams.get("tab")).toBe("connect");
-    expect(screen.getByRole("tab", { name: "LiteLLM Proxy" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: productNames.liteLLMProxy })).toHaveAttribute("aria-selected", "true");
 
     await userEvent.click(screen.getByRole("tab", { name: "OpenAI API" }));
 
