@@ -2,7 +2,7 @@ import i18n, { type InitOptions } from "i18next";
 import { initReactI18next } from "react-i18next";
 
 import { registerFormats } from "./formats";
-import en from "./locales/en.json";
+import en from "./en";
 
 declare module "i18next" {
   interface CustomTypeOptions {

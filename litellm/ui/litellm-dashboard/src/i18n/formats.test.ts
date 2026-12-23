@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { cachedFormat } from "./formats";
 import i18n from "./i18n";
-import en from "./locales/en.json";
+import en from "./en";
 
 type Messages = { readonly [key: string]: string | Messages };
 

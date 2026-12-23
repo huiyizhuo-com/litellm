@@ -1,10 +1,10 @@
 import i18next from "i18next";
 import { describe, expect, it } from "vitest";
 
+import en from "../en";
 import { registerFormats } from "../formats";
 import { LOCALES, resolveLanguage, supportedLanguages, type Messages } from "../languages";
-import en from "./en.json";
-import zh from "./zh-CN.json";
+import zh from "../zh-CN";
 
 function entries(messages: Messages, prefix = ""): readonly (readonly [string, string])[] {
   return Object.entries(messages).flatMap(([key, value]) => {
@@ -51,6 +51,8 @@ describe("zh-CN locale", () => {
     const formatter = instance.services.formatter;
     if (!formatter) throw new Error("i18next formatter is not initialized");
     registerFormats(formatter);
+    expect(instance.t("shell.nav.items.suppliers")).toBe("供应商");
+    expect(instance.t("suppliers.selectEntry", { id: 17 })).toBe("选择账本条目 17");
     expect(instance.t("shell.sidebarAccountMenu.language.label")).toBe("语言");
     const date = new Date("2026-11-11T04:03:02Z");
     const dateOptions: Intl.DateTimeFormatOptions = {

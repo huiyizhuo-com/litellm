@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { LanguageGate } from "./I18nProvider";
 import { Locales, Messages } from "./languages";
-import en from "./locales/en.json";
+import en from "./en";
 
 const JAPANESE_LOGOUT = "ログアウト";
 const japanese: Messages = { shell: { sidebarAccountMenu: { logout: JAPANESE_LOGOUT } } };

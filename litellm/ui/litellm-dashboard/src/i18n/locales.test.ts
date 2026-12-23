@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import i18n from "./i18n";
-import en from "./locales/en.json";
+import en from "./en";
 
 type Messages = { readonly [key: string]: string | Messages };
 
@@ -23,7 +23,7 @@ const pluralCounterpart = (key: string): string | null => {
 const entries = leaves(en, "");
 const keys = new Set(entries.map(([key]) => key));
 
-describe("en.json", () => {
+describe("English messages", () => {
   it("has a non-empty string at every leaf", () => {
     expect(entries.length).toBeGreaterThan(0);
     expect(entries.filter(([, value]) => typeof value !== "string" || value === "").map(([key]) => key)).toEqual([]);
@@ -46,6 +46,12 @@ describe("en.json", () => {
       return counterpart !== null && !keys.has(counterpart);
     });
     expect(unpaired).toEqual([]);
+  });
+
+  it("resolves the supplier menu and ledger next to the standard navigation", () => {
+    expect(i18n.t("shell.nav.items.home")).toBe(en.shell.nav.items.home);
+    expect(i18n.t("shell.nav.items.suppliers")).toBe("Suppliers");
+    expect(i18n.t("suppliers.selectEntry", { id: 17 })).toBe("Select ledger entry 17");
   });
 
   it("is what the i18n instance resolves keys from", () => {
