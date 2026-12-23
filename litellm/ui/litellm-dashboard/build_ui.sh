@@ -32,31 +32,13 @@ if [ $? -ne 0 ]; then
   exit 1
 fi
 
-
-# Run npm build
+set -e
 npm run build
-
-# Check if the build was successful
-if [ $? -eq 0 ]; then
-  echo "Build successful. Copying files..."
-
-  # echo current dir
-  echo
-  pwd
-
-  # Specify the destination directory
-  destination_dir="../../proxy/_experimental/out"
-  mkdir -p "$destination_dir"
-
-  # Remove existing files in the destination directory
-  rm -rf "$destination_dir"/*
-
-  # Copy the contents of the output directory to the specified destination
-  cp -r ./out/* "$destination_dir"
-
-  rm -rf ./out
-
-  echo "Deployment completed."
-else
-  echo "Build failed. Deployment aborted."
-fi
+bash ./check_brand_export.sh ./out
+destination_dir="../../proxy/_experimental/out"
+mkdir -p "$destination_dir"
+rm -rf "$destination_dir"/*
+cp -R ./out/. "$destination_dir/"
+bash ./check_brand_export.sh "$destination_dir"
+rm -rf ./out
+echo "Deployment completed."
