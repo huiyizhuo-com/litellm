@@ -405,7 +405,11 @@ def test_spend_is_logged_when_a_payload_field_is_excluded_with_the_ledger_off(
         litellm_call_id="excluded-model-map",
         function_id="excluded-model-map",
     )
-    logger.update_environment_variables(optional_params={}, custom_llm_provider="openai", litellm_params={})
+    logger.update_environment_variables(
+        optional_params={},
+        custom_llm_provider="openai",
+        litellm_params={"metadata": {"model_info": {"id": "deployment-1"}}},
+    )
     response: Final = litellm.ModelResponse(
         id="chatcmpl-excluded-model-map",
         model="gpt-4o-mini",
@@ -437,9 +441,14 @@ def test_spend_is_logged_when_a_payload_field_is_excluded_with_the_ledger_off(
     payload: Final = get_logging_payload(kwargs=callback_kwargs, response_obj=response, start_time=now, end_time=now)
 
     assert (payload["spend"], payload["team_id"]) == (0.5, "team-1"), payload
-    stored_model_map: Final = json.loads(payload["metadata"])["model_map_information"]
+    stored_metadata: Final = json.loads(payload["metadata"])
+    if excluded_field == "metadata":
+        assert "supplier_usage" not in stored_metadata
+    else:
+        assert stored_metadata["supplier_usage"]["model_id"] == "deployment-1"
+    stored_model_map: Final = stored_metadata["model_map_information"]
     assert (stored_model_map is None) is (excluded_field == "model_map_information"), stored_model_map
-    stored_usage: Final = json.loads(payload["metadata"])["usage_object"]
+    stored_usage: Final = stored_metadata["usage_object"]
     assert stored_usage["prompt_tokens_details"]["cached_tokens"] == 1500, stored_usage
 
 

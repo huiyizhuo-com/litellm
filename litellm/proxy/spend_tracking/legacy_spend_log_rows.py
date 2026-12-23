@@ -976,11 +976,7 @@ def logging_payload(
             if standard_logging_payload is not None
             else None
         ),
-        supplier_usage=(
-            standard_logging_payload["metadata"]["supplier_usage"]
-            if standard_logging_payload is not None and "supplier_usage" in standard_logging_payload["metadata"]
-            else None
-        ),
+        supplier_usage=standard_logging_metadata.get("supplier_usage"),
         model_map_information=(
             standard_logging_payload.get("model_map_information", None)  # pyright: ignore[reportUnknownMemberType]  # StandardLoggingPayload has unparameterized list and dict fields
             if standard_logging_payload is not None
