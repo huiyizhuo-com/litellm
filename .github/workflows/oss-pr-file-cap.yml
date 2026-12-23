@@ -23,5 +23,12 @@ jobs:
           ref: ${{ github.event.pull_request.base.ref }}
           persist-credentials: false
           sparse-checkout: .github/scripts/ci
+      - name: Use the pinned upstream check while the brand base lacks it
+        if: github.repository == 'huiyizhuo-com/litellm' && hashFiles('.github/scripts/ci/check_pr_file_cap.py') == ''
+        uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955 # v4.3.0
+        with:
+          ref: 1ebbb76c79f177680fb12cd3399834c147496f63
+          persist-credentials: false
+          sparse-checkout: .github/scripts/ci
       - name: Fail outside contributor PRs that change more than 20 files
         run: python3 .github/scripts/ci/check_pr_file_cap.py
