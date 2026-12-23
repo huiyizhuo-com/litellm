@@ -1,0 +1,47 @@
+name: 汇一桌品牌兼容检查
+
+on:
+  pull_request:
+    branches: [litellm_huiyizhuo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    if: github.repository == 'huiyizhuo-com/litellm'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: litellm/ui/litellm-dashboard
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+        with:
+          persist-credentials: false
+      - name: 检查是否重新提交了构建产物
+        working-directory: .
+        run: |
+          git ls-files -- litellm/proxy/_experimental/out/ > "$RUNNER_TEMP/brand-ui-files"
+          if test -s "$RUNNER_TEMP/brand-ui-files"; then
+            echo "::error::请从品牌源码生成界面，不要提交构建产物"
+            head "$RUNNER_TEMP/brand-ui-files"
+            exit 1
+          fi
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version-file: litellm/ui/litellm-dashboard/.nvmrc
+      - run: npm ci
+      - name: 检查品牌界面与供应商入口
+        run: |
+          npm test -- run --maxWorkers=3 \
+            src/i18n/I18nProvider.test.tsx src/i18n/formats.test.ts src/i18n/languages.test.ts \
+            src/i18n/locales.test.ts src/i18n/locales/zh-CN.test.ts src/app/layout.integration.test.tsx \
+            'src/app/(dashboard)/layout.test.tsx' 'src/app/(dashboard)/layout.integration.test.tsx' \
+            src/app/login/LoginPage.test.tsx src/app/login/LoginPage.integration.test.tsx \
+            src/app/chat/layout.integration.test.tsx src/components/LeftNav.test.tsx \
+            src/components/settings.test.tsx src/components/suppliers/SupplierPortal.integration.test.tsx \
+            src/components/suppliers/forms.test.ts src/components/networking.test.ts
+      - run: npm run build
+      - run: bash ./check_brand_export.sh ./out
