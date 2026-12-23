@@ -20,6 +20,7 @@ BACKEND_PATH_PREFIXES: tuple[str, ...] = (
     "/organization/",
     "/v2/organization/",
     "/customer/",
+    "/supplier/",
     "/end_user/",
     "/sso/",
     "/liteadmin/slack/connect/",

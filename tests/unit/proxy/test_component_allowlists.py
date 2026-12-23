@@ -456,6 +456,10 @@ async def test_registered_http_routes_survive_split_startup() -> None:
         _gateway_lifespan(gateway, lifespan=gateway.router.lifespan_context),
     ):
         unassigned: Final = registered.difference(_http_operations(backend.routes), _http_operations(gateway.routes))
+        supplier_operations: Final = frozenset(op for op in registered if op[1].startswith("/supplier/"))
+        assert supplier_operations
+        assert supplier_operations.issubset(_http_operations(backend.routes))
+        assert supplier_operations.isdisjoint(_http_operations(gateway.routes))
 
     known_chat_gaps: Final = frozenset((
         ("GET", "/v1/litellm-chat/a2a-agents"),
