@@ -93,7 +93,7 @@ _PRE_COMPONENT_LIFESPAN = app.router.lifespan_context
 from gateway.main import _gateway_lifespan, _is_gateway_route
 
 app.router.lifespan_context = _PRE_COMPONENT_LIFESPAN
-from litellm.runtime.backend.main import _backend_lifespan
+from litellm.runtime.backend.main import _backend_lifespan, _is_backend_route
 
 app.router.lifespan_context = _PRE_COMPONENT_LIFESPAN
 for _key, _previous in _PRE_DB_ENV.items():
@@ -250,18 +250,8 @@ def test_backend_keeps_swagger_mount():
 
 def test_backend_drops_non_allowlisted_mounts():
     """Verify that Mounts NOT in BACKEND_MOUNT_PATHS would be dropped from backend."""
-    all_mounts = {
-        getattr(r, "path")
-        for r in app.router.routes
-        if isinstance(r, Mount) and getattr(r, "path", None) is not None
-    }
-    non_backend_mounts = all_mounts - BACKEND_MOUNT_PATHS
-
-    assert len(non_backend_mounts) > 0, \
-        "Expected at least one non-backend Mount (e.g., /ui, /_next) to verify filtering logic"
-    for mount_path in non_backend_mounts:
-        assert mount_path not in BACKEND_MOUNT_PATHS, \
-            f"Mount {mount_path} should not be in BACKEND_MOUNT_PATHS"
+    for path in ("/ui", "/_next", "/litellm-asset-prefix/_next"):
+        assert not _is_backend_route(Mount(path, app=make_asgi_app())), f"Mount {path} must not be served by the backend"
 
 
 def test_gateway_mount_paths_defined():
