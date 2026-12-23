@@ -6359,12 +6359,8 @@ def embedding(
                 aembedding=aembedding,
                 litellm_params=litellm_params_dict,
             )
-        elif (
-            custom_llm_provider == "openai"
-            or custom_llm_provider == "together_ai"
-            or custom_llm_provider == "nvidia_nim"
-            or custom_llm_provider == "litellm_proxy"
-            or (model in litellm.open_ai_embedding_models and custom_llm_provider is None)
+        elif custom_llm_provider in ("openai", "together_ai", "nvidia_nim", "litellm_proxy") or (
+            model in litellm.open_ai_embedding_models and custom_llm_provider is None
         ):
             api_base = (
                 api_base
@@ -6477,12 +6473,11 @@ def embedding(
                 litellm_params=litellm_params_dict,
                 headers=headers,
             )
-        elif (
-            custom_llm_provider == "openai_like"
-            or custom_llm_provider == "llamafile"
-            or custom_llm_provider == "lm_studio"
-            or JSONProviderRegistry.supports_embeddings(custom_llm_provider)
-        ):
+        elif custom_llm_provider in (
+            "openai_like",
+            "llamafile",
+            "lm_studio",
+        ) or JSONProviderRegistry.supports_embeddings(custom_llm_provider):
             api_base = api_base or litellm.api_base or get_secret_str("OPENAI_LIKE_API_BASE")
 
             # set API KEY
@@ -6522,7 +6517,7 @@ def embedding(
                 litellm_params=litellm_params_dict,
                 headers=headers,
             )
-        elif custom_llm_provider == "cohere" or custom_llm_provider == "cohere_chat":
+        elif custom_llm_provider in ("cohere", "cohere_chat"):
             cohere_key: Final = (
                 api_key
                 or litellm.cohere_key
@@ -6948,7 +6943,7 @@ def embedding(
                 aembedding=aembedding,
                 litellm_params={},
             )
-        elif custom_llm_provider == "voyage" or custom_llm_provider == "infinity":
+        elif custom_llm_provider in ("voyage", "infinity"):
             response = base_llm_http_handler.embedding(
                 model=model,
                 input=input,
